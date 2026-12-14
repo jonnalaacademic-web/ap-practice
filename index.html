@@ -909,12 +909,13 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         "<li>Your answers save as you go on this device, even if you close the page.</li></ul>" +
         '<p class="flabel">Timer</p><div class="seg" id="invTime"><button type="button" data-timed="1" aria-pressed="' + !!st.timed + '">' + t.minutes + "-minute timer</button>" +
         '<button type="button" data-timed="0" aria-pressed="' + !st.timed + '">No timer</button></div>' +
-        '<div class="btns" style="margin-top:14px"><button type="button" class="btn primary" id="invStart">Start the test</button></div>' +
+        '<div class="btns" style="margin-top:14px"><button type="button" class="btn primary" id="invStart">Start the test</button></div>' + dlHtml(t) +
         (hist.length ? '<h3 class="parth">Your past attempts</h3><ul class="qlist">' + hist.map(function (m) {
           return '<li><span class="mk mono">' + pct(m.e, m.p) + '%</span><span class="tx">' + esc(m.d) + " · " + fmt(m.e) + " / " + fmt(m.p) + " pts · " + m.min + " min" + (m.ug ? " · " + m.ug + " not graded" : "") + "</span></li>";
         }).join("") + "</ul>" : "") + "</div>";
       $$("#invTime button").forEach(function (b) { b.onclick = function () { st.timed = b.dataset.timed === "1"; saveNow(); render(); }; });
       $("#invStart").onclick = function () { start(t.id); };
+      wireDl(t);
     }
     function answeredCount(t, st) { return t.qs.filter(function (q) { return answered(q, st.resp[q.n]); }).length; }
     function renderRunning(t, st) {
@@ -946,6 +947,64 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         '<div class="btns" style="margin-top:12px" id="invAgain"><button type="button" class="btn" data-act="retake">Retake this test</button></div></div>' +
         '<div class="card paper"><div class="paperhead"><span class="eyebrow">Answer review</span><p class="small" style="margin:4px 0 8px">Green is the correct answer; your pick is marked “your pick”. For written answers, compare with the expected answer and tap your points.</p>' +
         '<div class="seg" id="invFilter">' + seg + "</div></div>" + paper(t, st, true) + "</div>";
+    }
+    /* ---------- download as a paper test (PDF): blank test + answer key, like the Food Science app ---------- */
+    function pdfEl(id, kind) { return document.getElementById("invpdf-" + id + "-" + kind); }
+    function dlHtml(t) {
+      return '<div style="margin-top:14px"><button type="button" class="btn" data-dl="both">Download as a paper test (PDF)</button>' +
+        '<p class="small invdlmsg">Downloads two PDFs: the blank test to print, and the answer key. Allow multiple downloads if your browser asks.</p></div>';
+    }
+    var DL_NOTE = "Downloads two PDFs: the blank test to print, and the answer key. Allow multiple downloads if your browser asks.";
+    function dlName(t, kind) { return t.name.replace(/[^A-Za-z0-9]+/g, "_") + "_AP_" + (kind === "key" ? "ANSWER-KEY" : "TEST") + ".pdf"; }
+    function saveBlob(blob, name) {
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = name; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+    // resolves when this file has been handed to the browser (or the viewer said no)
+    function getOne(t, kind) {
+      var name = dlName(t, kind), el = pdfEl(t.id, kind);
+      if (el) { // single-file app: PDFs are inside the page
+        var bin = atob(el.textContent.trim()), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        saveBlob(new Blob([u8], { type: "application/pdf" }), name);
+        return Promise.resolve();
+      }
+      if (window.__apKey && window.crypto && crypto.subtle) { // team website: encrypted PDFs in pdf/
+        return fetch("pdf/" + t.id + "-" + kind + ".bin").then(function (r) {
+          if (!r.ok) throw { code: "missing" };
+          return r.arrayBuffer();
+        }).then(function (buf) {
+          return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(buf, 0, 12) }, window.__apKey, new Uint8Array(buf, 12));
+        }).then(function (pdf) { saveBlob(new Blob([pdf], { type: "application/pdf" }), name); });
+      }
+      if (window.claude && window.claude.use) { // claude.ai copy: PDFs beside the page, saved with the viewer's OK
+        return Promise.resolve(window.claude.use("downloads")).then(function (dl) {
+          if (!dl) throw { code: "unavailable" };
+          return fetch("pdf/" + t.id + "-" + kind + ".pdf").then(function (r) {
+            if (!r.ok) throw { code: "missing" };
+            return r.blob();
+          }).then(function (blob) { return dl.save({ filename: name, data: blob }); })
+            .catch(function (e) { if (e && e.code === "declined") return; throw e; });
+        });
+      }
+      return Promise.reject({ code: "unavailable" });
+    }
+    function downloadBoth(t, btn) {
+      var msg = btn.parentNode.querySelector(".invdlmsg");
+      var say = function (x) { if (msg) msg.textContent = x; };
+      btn.disabled = true;
+      getOne(t, "test").then(function () {
+        return new Promise(function (res) { setTimeout(res, 600); });
+      }).then(function () { return getOne(t, "key"); }).then(function () { say(DL_NOTE); }, function (e) {
+        var c = e && e.code;
+        say(c === "missing" ? "This test’s PDFs aren’t available here yet." : c === "rate_limited" ? "A download prompt is already open." :
+          c === "unavailable" ? "Downloads aren’t available in this view." : "Couldn’t download the PDFs. Reload the page and try again.");
+      }).then(function () { btn.disabled = false; });
+    }
+    function wireDl(t) {
+      $$("[data-dl]", stage).forEach(function (b) { b.onclick = function () { downloadBoth(t, b); }; });
     }
     function refreshDone(keepScroll) {
       var y = window.scrollY; render(); if (keepScroll) window.scrollTo({ top: y });
@@ -2100,7 +2159,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
   function unlock(p) {
     return crypto.subtle.importKey("raw", new TextEncoder().encode(p), "PBKDF2", false, ["deriveKey"])
       .then(function (base) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: bytes(L.salt), iterations: L.iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
-      .then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(L.iv) }, key, bytes(L.ct)); })
+      .then(function (key) { window.__apKey = key; return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(L.iv) }, key, bytes(L.ct)); })
       .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
   }
   function start(data) {
