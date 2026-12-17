@@ -426,6 +426,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
 /* review: correct answer in green; your pick keeps the blue "selected" look plus a bold "your pick" label */
 .opt.wrong, .opt.wrong[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .opt.right, .opt.right[aria-pressed="true"] { border-color: var(--ok); background: var(--ok-bg); box-shadow: inset 0 0 0 2px var(--ok); }
+.invhere { flex: none; align-self: center; white-space: nowrap; }
 .invpick { font-style: normal; font-weight: 700; }
 
 /* multi-part stems keep their line breaks */
@@ -508,7 +509,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
           <button class="pitem" data-w="path" ${r?"":"disabled"}><span class="pt">Missed pathology</span><span class="pm"><span class="mono">${r} items</span></span></button>
           <button class="pitem" data-w="bank" ${c?"":"disabled"}><span class="pt">Missed question bank</span><span class="pm"><span class="mono">${c} items</span></span></button>
         </div>`,e.querySelectorAll(".pitem").forEach(u=>u.onclick=()=>re(t,u.dataset.w))}}}function Y(){const t=A.reduce((s,n)=>s+rt(n,"all").length,0),e=p("#missCount");e.hidden=!t,e.textContent=t}function B(){const t=p("#stage");if(f.mode==="study"&&!l)return Rt();if(l&&l.kind==="daily"&&Ke(),!l){t.innerHTML='<div class="card"><p class="empty">Pick something to practice from the list.</p></div>';return}if(!l.items.length){t.innerHTML=`<div class="card"><p class="eyebrow">${y(l.title)}</p><p class="empty">Nothing here right now${l.kind==="review"?". Nice work: there are no missed items for this system.":"."}</p></div>`;return}if(l.i>=l.items.length)return Re(t);const e=l.items[l.i];m||(m={done:!1}),e.k==="L"?Pe(t,e):e.k==="F"?He(t,e):Oe(t,e)}const Tt=()=>`<span class="mono small">${l.i+1} / ${l.items.length}</span>`,V=t=>t==="C"?'<span class="ctag">Div C</span>':"";function je(t,e,s){return`<figure class="plate ${s==="f"?"find":""}"><div class="plate-in" id="plateIn"><img src="${y(Ot(t))}" width="${t.w}" height="${t.h}" alt="Numbered diagram: ${y(t.title)}"><div id="ov"></div></div>
-      <figcaption>${y(t.credit||"OpenStax, Anatomy and Physiology 2e (CC BY 4.0). Labels replaced with numbers.")}</figcaption></figure>`}const Ot=t=>t.image.charAt(0)==="#"?(document.getElementById(t.image.slice(1))||{}).src||"":t.image,le=(t,e=.006)=>`left:${(t[0]-e)*100}%;top:${(t[1]-e)*100}%;width:${(t[2]-t[0]+2*e)*100}%;height:${(t[3]-t[1]+2*e)*100}%`;function Pe(t,e){const s=e.s,n=D(s)[e.di],a=n.labels.find(T=>T.n===e.n),o=e.sub,r=l.kind==="label",c=r?G(n).map(T=>{const d=l.items.findIndex(N=>N.k==="L"&&N.n===T.n);return`<button class="chip ${yt(at(s,n,T.n,o))} ${d===l.i?"cur":""}" data-idx="${d}" aria-label="Label ${T.n}">${T.n}</button>`}).join(""):"",u=`<div class="card-head"><div><span class="eyebrow">${l.kind==="review"?"Review \xB7 ":l.kind==="daily"?"Daily set \xB7 ":""}${C[s]} \xB7 ${o==="n"?"Name it":"Find it"}</span><h1 class="card-title">${y(n.title)}</h1></div>
+      <figcaption>${y(t.credit||"OpenStax, Anatomy and Physiology 2e (CC BY 4.0). Labels replaced with numbers.")}</figcaption></figure>`}const invImg=r=>{const p=String(r).split(":"),A=window.APDATA||{},t=((A.inv||{}).tests||[]).find(x=>x.id===p[1]),q=t&&t.qs.find(x=>x.n===+p[2]);return q&&q.img||""},qImgHtml=q=>{const s=q&&q.img?invImg(q.img):"";return s?`<figure class="plate invplate"><img src="${s}" alt="Image for this question" loading="lazy"></figure>`:""},Ot=t=>t.image.slice(0,4)==="inv:"?invImg(t.image):t.image.charAt(0)==="#"?(document.getElementById(t.image.slice(1))||{}).src||"":t.image,le=(t,e=.006)=>`left:${(t[0]-e)*100}%;top:${(t[1]-e)*100}%;width:${(t[2]-t[0]+2*e)*100}%;height:${(t[3]-t[1]+2*e)*100}%`;function Pe(t,e){const s=e.s,n=D(s)[e.di],a=n.labels.find(T=>T.n===e.n),o=e.sub,r=l.kind==="label",c=r?G(n).map(T=>{const d=l.items.findIndex(N=>N.k==="L"&&N.n===T.n);return`<button class="chip ${yt(at(s,n,T.n,o))} ${d===l.i?"cur":""}" data-idx="${d}" aria-label="Label ${T.n}">${T.n}</button>`}).join(""):"",u=`<div class="card-head"><div><span class="eyebrow">${l.kind==="review"?"Review \xB7 ":l.kind==="daily"?"Daily set \xB7 ":""}${C[s]} \xB7 ${o==="n"?"Name it":"Find it"}</span><h1 class="card-title">${y(n.title)}</h1></div>
       <div class="btns">${r?`<div class="seg" id="subSeg"><button data-sub="n" aria-pressed="${o==="n"}">Name it</button><button data-sub="f" aria-pressed="${o==="f"}">Find it</button></div>`:""}${Tt()}</div></div>`;let b;o==="n"?b=`<p class="qline">What structure is number <span class="num">${a.n}</span>?${V(a.level)}</p>
         <form class="ansrow" id="ansForm" autocomplete="off"><input id="ans" aria-label="Your answer" placeholder="Type the name" ${m.done?"disabled":""}><button class="btn primary" ${m.done?"disabled":""}>Check</button></form>`:b=`<p class="qline">Click the number that marks:${V(a.level)}<span class="target">${y(a.answer)}</span></p>`;let w="";if(m.done){const T=(a.accept||[]).filter(d=>d.toLowerCase()!==a.answer.toLowerCase());w=`<div class="fb ${m.ok?"ok":"miss"}"><span class="verdict">${m.ok?"Correct":"Not quite"}</span>
         ${o==="n"?`${m.typed?`You wrote: ${y(m.typed)}<br>`:""}Answer: <b>${y(a.answer)}</b>`:`That is number <b class="mono">${a.n}</b>.`}
@@ -525,23 +526,23 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         <div class="btns"><button class="btn primary" id="practiceIt">Practice this diagram</button></div>
         ${b}<details class="src"><summary>Past tests that asked about this diagram</summary><p>${y(n.asked.join("; "))}</p></details></div></div>
       <div class="btns snav"><button class="btn" id="sPrev" ${s===0?"disabled":""}>\u2190 Previous</button><button class="btn" id="sNext" ${s===e.length-1?"disabled":""}>Next \u2192</button></div></div>`;const w=p("#plateIn"),h=p("#tags"),g=p("#ov"),x=p("#studyFig"),M=()=>{if(h.hidden)return;const S=w.clientWidth,E=w.clientHeight;if(!S||!E)return;const T=S<520?Math.max(7.5,S*.0125):Math.max(9,Math.min(13,S*.0118));h.querySelectorAll(".stag").forEach(d=>{d.style.fontSize=T+"px",d.style.maxWidth=Math.max(96,S*.34)+"px";const v=d.dataset.b.split(",").map(Number),N=(v[0]+v[2])/2,I=(v[1]+v[3])/2;d.style.minWidth=Math.min((v[2]-v[0])*S,S)+"px",d.style.minHeight=(v[3]-v[1])*E+"px";const U=d.offsetWidth,nt=d.offsetHeight;let R=N<.42?v[2]*S-U:N>.58?v[0]*S:N*S-U/2;R=Math.max(0,Math.min(S-U,R));const os=Math.max(0,Math.min(E-nt,I*E-nt/2));d.style.left=R+"px",d.style.top=os+"px"})};Lt&&Lt.disconnect(),window.ResizeObserver?(Lt=new ResizeObserver(M),Lt.observe(w)):window.addEventListener("resize",M),p("#studyImg").onload=M,M();const L=()=>window.matchMedia("(min-width: 861px)").matches,q=(S,E)=>{g.innerHTML="";const T=n.labels.find(d=>d.n===S);if(T){if(T.boxes.forEach(d=>{const v=document.createElement("div");v.className="hl",v.style.cssText=le(d),g.appendChild(v)}),a.querySelectorAll(".legend li").forEach(d=>d.classList.toggle("on",+d.dataset.n===S)),h.querySelectorAll(".stag").forEach(d=>d.classList.toggle("on",+d.dataset.n===S)),x.classList.contains("zoom")&&T.boxes[0]){const d=T.boxes[0];x.scrollTo({left:Math.max(0,(d[0]+d[2])/2*w.clientWidth-x.clientWidth/2),behavior:"smooth"})}if(E==="tag"&&L()){const d=a.querySelector(`.legend li[data-n="${S}"]`);d&&d.scrollIntoView({block:"nearest",behavior:"smooth"})}if(E==="list"&&!L()){const d=x.getBoundingClientRect();(d.bottom<60||d.top>window.innerHeight)&&window.scrollTo({top:Math.max(0,window.scrollY+d.top-10),behavior:"smooth"})}}};h.querySelectorAll(".stag").forEach(S=>S.onclick=()=>q(+S.dataset.n,"tag")),a.querySelectorAll(".legend li").forEach(S=>{S.onclick=()=>q(+S.dataset.n,"list"),S.onkeydown=E=>{(E.key==="Enter"||E.key===" ")&&(E.preventDefault(),q(+S.dataset.n,"list"))}}),a.querySelectorAll("#nameSeg button").forEach(S=>S.onclick=()=>{f.studyNames=S.dataset.names==="1",_(),h.hidden=!f.studyNames,a.querySelectorAll("#nameSeg button").forEach(E=>E.setAttribute("aria-pressed",String(E===S))),M()}),p("#zoomBtn").onclick=()=>{f.studyZoom=!f.studyZoom,_(),x.classList.toggle("zoom",f.studyZoom);const S=p("#zoomBtn");S.setAttribute("aria-pressed",String(f.studyZoom)),S.textContent=f.studyZoom?"Zoom out":"Zoom in",M()},p("#practiceIt").onclick=()=>{f.mode="label",_(),W(),p("#modeHead").innerHTML="",ot(t,s,f.sub==="f"?"f":"n"),j(),window.scrollTo({top:0})};const H=S=>{Bt(t,S),j();const E=a.getBoundingClientRect();E.top<0&&window.scrollTo({top:window.scrollY+E.top-10})};p("#sPrev").onclick=()=>H(s-1),p("#sNext").onclick=()=>H(s+1)}function He(t,e){const s=e.s,n=D(s)[e.di],a=n.followups[e.j];de(t,{eyebrow:`${C[s]} \xB7 ${y(n.title)} \xB7 short question`,prompt:a.q,answer:a.a,why:"",from:n.asked})}function de(t,e){t.innerHTML=`<div class="card qcard"><div class="card-head"><span class="eyebrow">${e.eyebrow}</span>${Tt()}</div>
-      <p class="prompt">${y(e.prompt)}${e.ctag||""}</p>
+      <p class="prompt">${y(e.prompt)}${e.ctag||""}</p>${e.img||""}
       <textarea id="draft" placeholder="Write your answer here (optional), then show the answer." ${m.revealed?"disabled":""}>${y(m.draft||"")}</textarea>
       ${m.revealed?`<div class="fb ${m.done?m.ok?"ok":"miss":""}" style="${m.done?"":"background:var(--accent-soft)"}; margin-top:12px">
         <span class="verdict">${m.done?m.ok?"Marked correct":"Marked for review":"Answer"}</span>
         <div class="model"><b>${y(e.answer)}</b></div>${e.accept&&e.accept.length?`<span class="also">Also accept: ${y(e.accept.join(", "))}</span>`:""}
         ${e.why?`<div class="why">${y(e.why)}</div>`:""}${e.from&&e.from.length?`<div class="from">From: ${y(e.from.join("; "))}</div>`:""}</div>`:""}
-      <div class="btns" style="margin-top:12px">${m.revealed?m.done?'<button class="btn primary" id="next">Next</button>':'<span class="small">Did you get it?</span><button class="btn" id="gotit">I got it</button><button class="btn" id="missed">Not yet</button>':'<button class="btn primary" id="reveal">Show answer</button>'}</div></div>`;const s=p("#draft");s&&(s.oninput=()=>m.draft=s.value);const n=p("#reveal");n&&(n.onclick=()=>{m.revealed=!0,B()});const a=p("#gotit");a&&(a.onclick=()=>K(!0));const o=p("#missed");o&&(o.onclick=()=>K(!1));const r=p("#next");r&&(r.onclick=xt)}function Oe(t,e){const s=e.s,n=P(s,e.ds)[e.si],a=Q(e),o=`${l.kind==="review"?"Review \xB7 ":l.kind==="daily"?"Daily set \xB7 ":""}${C[s]} ${e.ds==="bank"?`question bank \xB7 ${ne[a.type]}`:"pathology"} \xB7 ${y(n.title)}`;if(a.type==="fill")return Be(t,e,a,o);if(a.type==="short")return de(t,{eyebrow:o,prompt:a.prompt,answer:a.answer,accept:a.accept,why:a.why,from:a.src,ctag:V(a.level)});if(!m.opts)if(a.type==="mc")m.opts=a.options.map((w,h)=>({t:w,ok:h===a.answer}));else if(a.type==="tf")m.opts=[{t:"True",ok:a.answer===!0},{t:"False",ok:a.answer===!1}];else{const w=et(n.bank.filter(h=>h!==a.answer)).slice(0,n.reuse?n.bank.length:3);m.opts=et([a.answer,...w]).map(h=>({t:h,ok:h===a.answer})),n.reuse&&m.opts.sort((h,g)=>h.t.localeCompare(g.t))}const r=a.type==="match"?n.reuse?"Which type is it?":/breathing/i.test(n.title)?"Which pattern of breathing is this?":"Which disorder is this?":a.type==="tf"?"True or false?":"",c=m.opts.map((w,h)=>{let g="";return m.done&&(w.ok?g="right":m.pick===h&&(g="wrong")),`<button class="opt ${g}" data-i="${h}" ${m.done?"disabled":""}><span class="k">${"abcdefgh"[h]}</span><span>${y(w.t)}</span></button>`}).join("");let u="";if(m.done){const w=a.type==="match"?a.answer:a.type==="tf"?a.answer?"True":"False":a.options[a.answer],h=a.type==="tf"?String(a.why||"").replace(/^(True|False)\.\s*/,""):a.why;u=`<div class="fb ${m.ok?"ok":"miss"}"><span class="verdict">${m.ok?"Correct":"Not quite"}</span>Answer: <b>${y(w)}</b>
+      <div class="btns" style="margin-top:12px">${m.revealed?m.done?'<button class="btn primary" id="next">Next</button>':'<span class="small">Did you get it?</span><button class="btn" id="gotit">I got it</button><button class="btn" id="missed">Not yet</button>':'<button class="btn primary" id="reveal">Show answer</button>'}</div></div>`;const s=p("#draft");s&&(s.oninput=()=>m.draft=s.value);const n=p("#reveal");n&&(n.onclick=()=>{m.revealed=!0,B()});const a=p("#gotit");a&&(a.onclick=()=>K(!0));const o=p("#missed");o&&(o.onclick=()=>K(!1));const r=p("#next");r&&(r.onclick=xt)}function Oe(t,e){const s=e.s,n=P(s,e.ds)[e.si],a=Q(e),o=`${l.kind==="review"?"Review \xB7 ":l.kind==="daily"?"Daily set \xB7 ":""}${C[s]} ${e.ds==="bank"?`question bank \xB7 ${ne[a.type]}`:"pathology"} \xB7 ${y(n.title)}`;if(a.type==="fill")return Be(t,e,a,o);if(a.type==="short")return de(t,{eyebrow:o,prompt:a.prompt,answer:a.answer,accept:a.accept,why:a.why,from:a.src,ctag:V(a.level),img:qImgHtml(a)});if(!m.opts)if(a.type==="mc")m.opts=a.options.map((w,h)=>({t:w,ok:h===a.answer}));else if(a.type==="tf")m.opts=[{t:"True",ok:a.answer===!0},{t:"False",ok:a.answer===!1}];else{const w=et(n.bank.filter(h=>h!==a.answer)).slice(0,n.reuse?n.bank.length:3);m.opts=et([a.answer,...w]).map(h=>({t:h,ok:h===a.answer})),n.reuse&&m.opts.sort((h,g)=>h.t.localeCompare(g.t))}const r=a.type==="match"?n.reuse?"Which type is it?":/breathing/i.test(n.title)?"Which pattern of breathing is this?":"Which disorder is this?":a.type==="tf"?"True or false?":"",c=m.opts.map((w,h)=>{let g="";return m.done&&(w.ok?g="right":m.pick===h&&(g="wrong")),`<button class="opt ${g}" data-i="${h}" ${m.done?"disabled":""}><span class="k">${"abcdefgh"[h]}</span><span>${y(w.t)}</span></button>`}).join("");let u="";if(m.done){const w=a.type==="match"?a.answer:a.type==="tf"?a.answer?"True":"False":a.options[a.answer],h=a.type==="tf"?String(a.why||"").replace(/^(True|False)\.\s*/,""):a.why;u=`<div class="fb ${m.ok?"ok":"miss"}"><span class="verdict">${m.ok?"Correct":"Not quite"}</span>Answer: <b>${y(w)}</b>
         ${a.accept&&a.accept.length?`<span class="also">Also called: ${y(a.accept.join(", "))}</span>`:""}
         ${h?`<div class="why">${y(h)}</div>`:""}<div class="from">From: ${y(a.src.join("; "))}</div></div>`}t.innerHTML=`<div class="card qcard"><div class="card-head"><span class="eyebrow">${o}</span>${Tt()}</div>
-      <p class="prompt">${y(a.prompt)}${V(a.level)}</p>${r?`<p class="subq">${r}</p>`:""}
+      <p class="prompt">${y(a.prompt)}${V(a.level)}</p>${qImgHtml(a)}${r?`<p class="subq">${r}</p>`:""}
       <div class="opts">${c}</div>${u}<div class="btns" style="margin-top:12px">${m.done?'<button class="btn primary" id="next">Next</button>':`<span class="small">Tip: press a\u2013${"abcdefgh"[m.opts.length-1]} to answer</span>`}</div></div>`,t.querySelectorAll(".opt").forEach(w=>w.onclick=()=>{const h=+w.dataset.i;m.pick=h,K(m.opts[h].ok)});const b=p("#next");b&&(b.onclick=xt)}function pe(t,e){const s=t.answer.map((a,o)=>({answer:a,accept:t.accept&&t.accept[o]||[]}));if(!t.anyorder)return s.every((a,o)=>St(e[o]||"",a));const n=a=>a.length<=1?[a]:a.flatMap((o,r)=>n([...a.slice(0,r),...a.slice(r+1)]).map(c=>[o,...c]));return n(s.map((a,o)=>o)).some(a=>a.every((o,r)=>St(e[r]||"",s[o])))}function Be(t,e,s,n){const a=s.prompt.split("_____");let o="";a.forEach((h,g)=>{o+=y(h),g<a.length-1&&(o+=`<input class="blank" id="blank${g}" aria-label="Blank ${g+1}" autocomplete="off" ${m.done?"disabled":""} value="${y((m.vals||[])[g]||"")}">`)});let r="";if(m.done){const h=s.answer.length>1?s.answer.map((x,M)=>`(${M+1}) ${y(x)}`).join("&nbsp;&nbsp; ")+(s.anyorder?" <span class='also' style='display:inline'>(any order)</span>":""):y(s.answer[0]),g=[...new Set((s.accept||[]).flat())].filter(x=>!s.answer.map(M=>M.toLowerCase()).includes(x.toLowerCase()));r=`<div class="fb ${m.ok?"ok":"miss"}"><span class="verdict">${m.ok?"Correct":"Not quite"}</span>Answer: <b>${h}</b>
         ${g.length?`<span class="also">Also accepted: ${y(g.join(", "))}</span>`:""}${s.why?`<div class="why">${y(s.why)}</div>`:""}<div class="from">From: ${y(s.src.join("; "))}</div></div>`}t.innerHTML=`<div class="card qcard"><div class="card-head"><span class="eyebrow">${n}</span>${Tt()}</div>
-      <form id="fillForm" autocomplete="off"><p class="prompt">${o}${V(s.level)}</p>
+      <form id="fillForm" autocomplete="off"><p class="prompt">${o}${V(s.level)}</p>${qImgHtml(s)}
       <div class="btns" style="margin:10px 0 12px">${m.done?"":'<button class="btn primary">Check</button><button class="btn quiet" type="button" id="giveup">Show answer</button>'}</div></form>
       ${r}<div class="btns" style="margin-top:12px">${m.done?`${!m.ok&&(m.vals||[]).some(h=>h)?'<button class="btn" id="override">I was right</button>':""}<button class="btn primary" id="next">Next</button>`:""}</div></div>`;const c=p("#fillForm");c.onsubmit=h=>{if(h.preventDefault(),m.done)return;const g=a.slice(0,-1).map((x,M)=>p("#blank"+M).value.trim());g.some(x=>x)&&(m.vals=g,K(pe(s,g)))},m.done||setTimeout(()=>{const h=p("#blank0");h&&h.focus({preventScroll:!0})},0);const u=p("#giveup");u&&(u.onclick=()=>{m.vals=a.slice(0,-1).map((h,g)=>p("#blank"+g).value.trim()),K(!1)});const b=p("#override");b&&(b.onclick=()=>{Yt(l.i,!0),ht(lt(e),!0),m.ok=!0,B(),j(),Y()});const w=p("#next");w&&(w.onclick=xt)}function Re(t){if(l.kind==="daily")return ze(t);const e=l.items.length,s=l.results.filter(b=>b===!0).length,n=l.results.filter(b=>b===!1).length;let a="";if(l.kind==="label"){const b=l.ctx.s,w=l.ctx.di,h=D(b).length;a=w+1<h?`<button class="btn primary" id="nextSet">Next diagram: ${y(D(b)[w+1].title)}</button>`:""}else if(l.kind==="dailymiss")a=`<button class="btn primary" id="backDaily">Back to today's set</button>`;else if((l.kind==="path"||l.kind==="bank")&&l.ctx.si>=0){const b=l.ctx.s,w=l.ctx.si,h=l.ctx.ds,g=Pt(b,h,w+1);l.ctx.next=g,a=g>=0?`<button class="btn primary" id="nextSet">Next section: ${y(P(b,h)[g].title)}</button>`:""}t.innerHTML=`<div class="card qcard"><span class="eyebrow">Round finished \xB7 ${y(l.title)}</span>
       <p class="score mono">${s} / ${e}</p><p>${n?`You missed ${n}. They are saved in Review missed until you get them right.`:"Every one right."}</p>
-      <div class="btns">${n?`<button class="btn" id="retry">Practice the ${n} missed</button>`:""}${a}<button class="btn quiet" id="again">Start this round again</button></div></div>`;const o=p("#retry");o&&(o.onclick=De);const r=p("#again");r&&(r.onclick=()=>{l.i=0,l.results=[],l.items=l.kind==="label"?l.items:et(l.items),m=null,B()});const c=p("#backDaily");c&&(c.onclick=()=>_t());const u=p("#nextSet");u&&(u.onclick=()=>l.kind==="label"?(ot(l.ctx.s,l.ctx.di+1,l.ctx.sub),j()):(it(l.ctx.s,l.ctx.next,l.ctx.ds),j()))}const ue=["daily","mock","progress"],Fe=t=>{let e=1779033703^t.length;for(let s=0;s<t.length;s++)e=Math.imul(e^t.charCodeAt(s),3432918353),e=e<<13|e>>>19;return e>>>0},_e=t=>()=>{t|=0,t=t+1831565813|0;let e=Math.imul(t^t>>>15,1|t);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296},me=t=>_e(Fe(t)),X=(t,e)=>{t=t.slice();for(let s=t.length-1;s>0;s--){const n=Math.floor(e()*(s+1));[t[s],t[n]]=[t[n],t[s]]}return t},st=(t=new Date)=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`,Ft=t=>t.k==="L"?`L|${t.s}|${t.di}|${t.n}`:`P|${t.s}|${t.ds}|${t.si}|${t.n}`,z=(t,e)=>e?Math.round(t/e*100):0;function F(t,e,s){const n=[];return P(t,e).forEach((a,o)=>Z(a).forEach(r=>{(!s||s.includes(wt(r)))&&n.push({k:"P",s:t,si:o,n:r.n,ds:e})})),n}function Ye(t){if(t.k==="L"){const n=D(t.s)[t.di],a=n.labels.find(o=>o.n===t.n);return{kind:"Labeling",prompt:`Number ${t.n} on \u201C${n.title}\u201D`,answer:a?a.answer:""}}if(t.k==="F"){const n=D(t.s)[t.di].followups[t.j];return{kind:"Diagram question",prompt:n.q,answer:n.a}}const e=Q(t);if(!e)return{kind:"",prompt:"",answer:""};const s=e.type==="mc"?e.options[e.answer]:e.type==="tf"?e.answer?"True":"False":e.type==="fill"?e.answer.join("; "):String(e.answer);return{kind:`${t.ds==="bank"?"Question bank":"Pathology"} \xB7 ${ne[e.type]}`,prompt:e.prompt,answer:s.length>240?s.slice(0,237)+"\u2026":s}}const We=12;function Ge(t){const e=me(`daily|${t}|${f.div}`),s=h=>h[Math.floor(e()*h.length)],n=new Set,a=h=>{const g=h.filter(M=>!n.has(Ft(M)));if(!g.length)return null;const x=s(g);return n.add(Ft(x)),x},o=X([2,2,1],e),r=X(["tf","fill","mc","mc","mc"],e),c=[];A.forEach((h,g)=>{const x=D(h).map((L,q)=>({di:q,L:G(L)})).filter(L=>L.L.length);if(x.length){const L=s(x);c.push({k:"L",s:h,di:L.di,n:s(L.L).n,sub:"n"})}const M=a(F(h,"path",["mc","tf","fill"]));M&&c.push(M);for(let L=0;L<o[g];L++){const q=r.shift()||"mc",H=a(F(h,"bank",[q]))||a(F(h,"bank",["mc"]));H&&c.push(H)}});const u=X(c,e),b=s(A),w=a(F(b,e()<.5?"bank":"path",["short"]))||a(F(b,"bank",["short"]));return w&&u.push(w),u.slice(0,We)}const fe=(t,e)=>`${t}|${e}`;function _t(t){const e=st(),s=Ge(e),n=k.days[fe(e,f.div)]||{res:{}},a=s.map((r,c)=>c in n.res?!!n.res[c]:void 0);let o=a.findIndex(r=>r===void 0);o<0&&(o=s.length),t!=null&&(o=t),l={kind:"daily",title:"Daily set",items:s,i:o,results:a,ctx:{dk:e,div:f.div}},m=null,B()}function Yt(t,e){if(l.results[t]=e,l.kind!=="daily")return;const s=fe(l.ctx.dk,l.ctx.div),n=k.days[s]||(k.days[s]={res:{},done:!1});n.res[t]=e?1:0,n.n=l.items.length,n.done=l.items.every((a,o)=>o in n.res),n.t=J(),k.updated=J(),ut(),Dt(),Et()}function Wt(){const t=new Set(Object.entries(k.days).filter(([,n])=>n.done).map(([n])=>n.split("|")[0]));let e=0;const s=new Date;for(t.has(st(s))||s.setDate(s.getDate()-1);t.has(st(s));)e++,s.setDate(s.getDate()-1);return e}function Et(){const t=p("#streakN");t&&(t.textContent=Wt())}function Ke(){const t=p("#modeHead");if(!l||l.kind!=="daily")return;const e=l.items.length,s=l.results.filter(r=>r===!0).length,n=l.results.filter(r=>r!==void 0).length,a=new Date(l.ctx.dk+"T12:00:00").toLocaleDateString(void 0,{weekday:"long",month:"long",day:"numeric"}),o=l.items.map((r,c)=>{const u=l.results[c];return`<button class="dot ${u===!0?"g":u===!1?"r":""} ${c===l.i?"cur":""}" data-i="${c}" aria-label="Question ${c+1}${u===void 0?"":u?", right":", missed"}" ${u!==void 0?"disabled":""}></button>`}).join("");t.innerHTML=`<div class="card dayhead"><div class="daytext"><span class="eyebrow">Daily set \xB7 Div ${l.ctx.div}</span><h1 class="card-title">${y(a)}</h1>
+      <div class="btns">${n?`<button class="btn" id="retry">Practice the ${n} missed</button>`:""}${a}<button class="btn quiet" id="again">Start this round again</button></div></div>`;const o=p("#retry");o&&(o.onclick=De);const r=p("#again");r&&(r.onclick=()=>{l.i=0,l.results=[],l.items=l.kind==="label"?l.items:et(l.items),m=null,B()});const c=p("#backDaily");c&&(c.onclick=()=>_t());const u=p("#nextSet");u&&(u.onclick=()=>l.kind==="label"?(ot(l.ctx.s,l.ctx.di+1,l.ctx.sub),j()):(it(l.ctx.s,l.ctx.next,l.ctx.ds),j()))}const ue=["daily","mock","progress"],Fe=t=>{let e=1779033703^t.length;for(let s=0;s<t.length;s++)e=Math.imul(e^t.charCodeAt(s),3432918353),e=e<<13|e>>>19;return e>>>0},_e=t=>()=>{t|=0,t=t+1831565813|0;let e=Math.imul(t^t>>>15,1|t);return e=e+Math.imul(e^e>>>7,61|e)^e,((e^e>>>14)>>>0)/4294967296},me=t=>_e(Fe(t)),X=(t,e)=>{t=t.slice();for(let s=t.length-1;s>0;s--){const n=Math.floor(e()*(s+1));[t[s],t[n]]=[t[n],t[s]]}return t},st=(t=new Date)=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`,Ft=t=>t.k==="L"?`L|${t.s}|${t.di}|${t.n}`:`P|${t.s}|${t.ds}|${t.si}|${t.n}`,z=(t,e)=>e?Math.round(t/e*100):0;function F(t,e,s){const n=[];return P(t,e).forEach((a,o)=>Z(a).forEach(r=>{(!s||s.includes(wt(r)))&&n.push({k:"P",s:t,si:o,n:r.n,ds:e})})),n}function Ye(t){if(t.k==="L"){const n=D(t.s)[t.di],a=n.labels.find(o=>o.n===t.n);return{kind:"Labeling",prompt:`Number ${t.n} on \u201C${n.title}\u201D`,answer:a?a.answer:""}}if(t.k==="F"){const n=D(t.s)[t.di].followups[t.j];return{kind:"Diagram question",prompt:n.q,answer:n.a}}const e=Q(t);if(!e)return{kind:"",prompt:"",answer:""};const s=e.type==="mc"?e.options[e.answer]:e.type==="tf"?e.answer?"True":"False":e.type==="fill"?e.answer.join("; "):String(e.answer);return{kind:`${t.ds==="bank"?"Question bank":"Pathology"} \xB7 ${ne[e.type]}`,prompt:e.prompt,answer:s.length>240?s.slice(0,237)+"\u2026":s}}const We=12;function Ge(t){const e=me(`daily|${t}|${f.div}`),s=h=>h[Math.floor(e()*h.length)],n=new Set,a=h=>{const g=h.filter(M=>!n.has(Ft(M))&&!(M.k==="P"&&(Q(M)||{}).inv));if(!g.length)return null;const x=s(g);return n.add(Ft(x)),x},o=X([2,2,1],e),r=X(["tf","fill","mc","mc","mc"],e),c=[];A.forEach((h,g)=>{const x=D(h).map((L,q)=>({di:q,L:G(L)})).filter(L=>L.L.length&&!D(h)[L.di].inv);if(x.length){const L=s(x);c.push({k:"L",s:h,di:L.di,n:s(L.L).n,sub:"n"})}const M=a(F(h,"path",["mc","tf","fill"]));M&&c.push(M);for(let L=0;L<o[g];L++){const q=r.shift()||"mc",H=a(F(h,"bank",[q]))||a(F(h,"bank",["mc"]));H&&c.push(H)}});const u=X(c,e),b=s(A),w=a(F(b,e()<.5?"bank":"path",["short"]))||a(F(b,"bank",["short"]));return w&&u.push(w),u.slice(0,We)}const fe=(t,e)=>`${t}|${e}`;function _t(t){const e=st(),s=Ge(e),n=k.days[fe(e,f.div)]||{res:{}},a=s.map((r,c)=>c in n.res?!!n.res[c]:void 0);let o=a.findIndex(r=>r===void 0);o<0&&(o=s.length),t!=null&&(o=t),l={kind:"daily",title:"Daily set",items:s,i:o,results:a,ctx:{dk:e,div:f.div}},m=null,B()}function Yt(t,e){if(l.results[t]=e,l.kind!=="daily")return;const s=fe(l.ctx.dk,l.ctx.div),n=k.days[s]||(k.days[s]={res:{},done:!1});n.res[t]=e?1:0,n.n=l.items.length,n.done=l.items.every((a,o)=>o in n.res),n.t=J(),k.updated=J(),ut(),Dt(),Et()}function Wt(){const t=new Set(Object.entries(k.days).filter(([,n])=>n.done).map(([n])=>n.split("|")[0]));let e=0;const s=new Date;for(t.has(st(s))||s.setDate(s.getDate()-1);t.has(st(s));)e++,s.setDate(s.getDate()-1);return e}function Et(){const t=p("#streakN");t&&(t.textContent=Wt())}function Ke(){const t=p("#modeHead");if(!l||l.kind!=="daily")return;const e=l.items.length,s=l.results.filter(r=>r===!0).length,n=l.results.filter(r=>r!==void 0).length,a=new Date(l.ctx.dk+"T12:00:00").toLocaleDateString(void 0,{weekday:"long",month:"long",day:"numeric"}),o=l.items.map((r,c)=>{const u=l.results[c];return`<button class="dot ${u===!0?"g":u===!1?"r":""} ${c===l.i?"cur":""}" data-i="${c}" aria-label="Question ${c+1}${u===void 0?"":u?", right":", missed"}" ${u!==void 0?"disabled":""}></button>`}).join("");t.innerHTML=`<div class="card dayhead"><div class="daytext"><span class="eyebrow">Daily set \xB7 Div ${l.ctx.div}</span><h1 class="card-title">${y(a)}</h1>
       <p class="small daysub">${e} questions from all three systems: labeling, pathology and the question bank. Everyone on Div ${l.ctx.div} gets the same set today, so your team can compare scores. A new set appears at midnight.</p></div>
       <div class="dayscore"><span class="score mono">${s}<span class="of"> / ${e}</span></span><div class="dots">${o}</div><span class="small">${n} of ${e} answered</span></div></div>`,t.querySelectorAll(".dot").forEach(r=>r.onclick=()=>{const c=+r.dataset.i;l.kind!=="daily"||l.results[c]!==void 0||(l.i=c,m=null,B())})}function ze(t){const e=l.items.length,s=l.results.filter(r=>r===!0).length,n=l.results.filter(r=>r===!1).length,a=l.items.map((r,c)=>{const u=Ye(r),b=l.results[c];return`<li><span class="mk ${b?"g":"r"}" aria-label="${b?"Right":"Missed"}">${b?"\u2713":"\u2717"}</span><span class="tx"><span class="small">${C[r.s]} \xB7 ${y(u.kind)}</span><span class="qt">${y(u.prompt)}</span><span class="small">Answer: <b>${y(u.answer)}</b></span></span></li>`}).join("");t.innerHTML=`<div class="card qcard"><span class="eyebrow">Daily set finished</span><p class="score mono">${z(s,e)}%</p>
       <p>${s} of ${e} right. ${n?"The ones you missed are saved in Review missed.":"A perfect set."} Come back tomorrow to keep your streak going.</p>
@@ -550,7 +551,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
           <div class="model"><b>${y(g)}</b></div>${o.why?`<div class="why">${y(o.why)}</div>`:""}
           <div class="btns sgrade" style="margin-top:8px"><span class="small">How much credit?</span>${[[1,`Full (${n.pts})`],[.5,`Half (${n.pts/2})`],[0,"None (0)"]].map(([L,q])=>`<button class="btn ${M===L?"primary":""}" data-sg="${t}" data-val="${L}">${q}</button>`).join("")}</div>
           <div class="from">From: ${y(o.src.join("; "))}</div></div>`}else h=`<div class="fb ${w===1?"ok":"miss"}"><span class="verdict">${w===1?"Correct":qt(a)?"Not quite":"Left blank"}</span>${w===1?"":`Answer: <b>${y(g)}</b>`}
-          ${n.type==="fill"&&qt(a)&&w!==1?`<span class="also">You wrote: ${y(a.join("; "))}</span>`:""}${x?`<div class="why">${y(x)}</div>`:""}<div class="from">From: ${y(o.src.join("; "))}</div></div>`}return`<div class="mq" id="mq${t}">${b}${u}${h}</div>`}function Ve(t,e,s){const n=$.qs[t[0]],a=D(n.s)[n.ref.di];if(!a)return"";const o=t.map((r,c)=>{const u=$.qs[r],b=ge(u),w=$.resp[r]||"",h=s?Ct(r):null;return`<div class="lrow ${s?h===1?"ok":"miss":""}"><span class="qn mono">${e+c}.</span><span class="num">${u.ref.n}</span>
+          ${n.type==="fill"&&qt(a)&&w!==1?`<span class="also">You wrote: ${y(a.join("; "))}</span>`:""}${x?`<div class="why">${y(x)}</div>`:""}<div class="from">From: ${y(o.src.join("; "))}</div></div>`}return`<div class="mq" id="mq${t}">${b}${qImgHtml(o)}${u}${h}</div>`}function Ve(t,e,s){const n=$.qs[t[0]],a=D(n.s)[n.ref.di];if(!a)return"";const o=t.map((r,c)=>{const u=$.qs[r],b=ge(u),w=$.resp[r]||"",h=s?Ct(r):null;return`<div class="lrow ${s?h===1?"ok":"miss":""}"><span class="qn mono">${e+c}.</span><span class="num">${u.ref.n}</span>
         ${s?`<span class="lans">${w?y(w):"<i>blank</i>"}${h===1?" \u2713":` <span class="small">\u2192 <b>${y(b?b.answer:"")}</b></span>`}</span>`:`<input data-i="${r}" aria-label="Question ${e+c}: structure number ${u.ref.n}" autocomplete="off" value="${y(w)}" placeholder="Name structure ${u.ref.n}">`}</div>`}).join("");return`<div class="mq"><p class="prompt">Name each numbered structure on the diagram.</p><div class="mlabel"><figure class="plate"><div class="plate-in"><img src="${y(Ot(a))}" width="${a.w}" height="${a.h}" alt="Numbered diagram: ${y(a.title)}" loading="lazy"></div>
       <figcaption>${y(a.title)} \xB7 ${y(a.credit||"OpenStax, Anatomy and Physiology 2e (CC BY 4.0)")}</figcaption></figure><div class="lrows">${o}</div></div></div>`}function Se(t){let e="",s=0;return A.forEach((n,a)=>{$.qs.some(r=>r.s===n)&&(e+=`<h2 class="secth">Section ${Je[a]} \xB7 ${C[n]} System</h2>`,ye.forEach(([r,c])=>{const u=$.qs.map((b,w)=>b.s===n&&b.part===r?w:-1).filter(b=>b>=0);u.length&&(e+=`<h3 class="parth">${c}${r==="short"?' <span class="small">(2 points each; TB = tiebreaker)</span>':""}</h3>`,r==="label"?(e+=Ve(u,s+1,t),s+=u.length):u.forEach(b=>{s++,e+=Qe(b,s,t)}))}))}),e}function Xe(){const t={label:0,mc:0,tf:0,fill:0,short:0},e=be();return e.qs.forEach(s=>t[s.part]++),{c:t,total:e.qs.length,pts:e.qs.reduce((s,n)=>s+n.pts,0)}}function $t(){const t=p("#stage");if(p("#modeHead").innerHTML="",!$||$.phase==="intro"||$.phase==="done"&&$.showIntro){const r=Xe(),c=r.c,u=k.mocks.slice(-5).reverse();t.innerHTML=`<div class="card qcard"><span class="eyebrow">Mock test \xB7 Div ${f.div}</span><h1 class="card-title">A full 50-minute A&amp;P test</h1>
         <p>Built like a Science Olympiad Anatomy &amp; Physiology test: one section per system, each with a diagram to label, multiple choice, true/false, fill in the blank and short answer. Tiebreaker questions are marked TB. You see no answers until you submit, and the test submits itself when time runs out.</p>
@@ -589,7 +590,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
 <!--inv2027--><script>
 /* A&P Practice Stations: "2027 Invitationals" tab.
    Full tournament tests (same questions, order, points and answer keys as the uploaded Scilympiad papers).
-   Data: window.APDATA.inv. Progress: localStorage "ap-inv-2027" (this device only). */
+   Data: window.APDATA.inv. Progress: localStorage "ap-inv-2027", plus the same Google Sheet backup as the Textbooks tab. */
 (function () {
   "use strict";
   var booted = false;
@@ -618,7 +619,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       return S.t[id];
     }
     var saveTimer = null;
-    function saveNow() { clearTimeout(saveTimer); saveTimer = null; try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} }
+    function saveNow() { clearTimeout(saveTimer); saveTimer = null; try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} try { if (window.__apInv && window.__apInv.onSave) window.__apInv.onSave(); } catch (e) {} }
     function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
     window.addEventListener("pagehide", saveNow);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(); });
@@ -682,6 +683,81 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       return g > 0 ? "h" : "r";
     }
 
+    // missed = wrong, partly right or left blank (written answers not graded yet are counted separately)
+    function missedOf(t, st) { return t.qs.filter(function (q) { var v = verdictOf(q, earned(q, st.resp[q.n], st)); return v === "r" || v === "h"; }).length; }
+
+    /* ---------- past attempts: each one keeps its answers, so its missed questions can be opened later ---------- */
+    var REV = null; // the past attempt being looked at: { id, h }
+    function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
+    function shown(id) {
+      if (REV && REV.id === id) return { rev: true, phase: "done", resp: REV.h.resp, self: REV.h.self, startAt: REV.h.at, endedAt: REV.h.en, auto: REV.h.au, hist: [] };
+      return T(id);
+    }
+    function upgradeOld() { // finished tests saved before attempts kept their answers
+      DATA.tests.forEach(function (t) {
+        var st = S.t[t.id]; if (!st) return;
+        st.hist = st.hist || []; st.resp = st.resp || {}; st.self = st.self || {};
+        if (st.phase !== "done" || (st.rec != null && st.hist[st.rec] && st.hist[st.rec].resp)) return;
+        if (st.rec == null && st.hist.length) st.rec = st.hist.length - 1;
+        record(t.id); st.hist[st.rec].u = st.u = st.u || st.endedAt || 1;
+      });
+    }
+
+    /* ---------- backup (sent with the Textbooks backup, same code and same Sheet) ---------- */
+    function hkey(h) { return h.at ? "a" + h.at : "l" + [h.d, h.e, h.p, h.min].join("|"); }
+    function hwhen(h) { return h.at || Date.parse(h.d) || 0; }
+    function bkData(keep) { // keep = how many of the newest attempts per test carry their answers
+      var out = {};
+      DATA.tests.forEach(function (t) {
+        var st = S.t[t.id]; if (!st || !st.hist || !st.hist.length) return;
+        var hs = st.hist;
+        var o = { h: hs.map(function (h, i) { if (i >= hs.length - keep) return h; var c = Object.assign({}, h); delete c.resp; delete c.self; return c; }), u: st.u || 0 };
+        if (st.phase !== "running") o.p = st.phase;
+        if (st.phase === "done") o.c = st.startAt;
+        out[t.id] = o;
+      });
+      return out;
+    }
+    function bkMerge(inc) {
+      var n = 0;
+      Object.keys(inc || {}).forEach(function (id) {
+        var o = inc[id]; if (!TESTS[id] || !o || !Array.isArray(o.h)) return;
+        var st = T(id), curKey = st.rec != null && st.hist[st.rec] ? hkey(st.hist[st.rec]) : null, ch = false;
+        o.h.forEach(function (h) {
+          if (!h || typeof h !== "object") return;
+          var i = -1; st.hist.forEach(function (x, k) { if (hkey(x) === hkey(h)) i = k; });
+          if (i < 0) { st.hist.push(copy(h)); ch = true; return; }
+          var x = st.hist[i];
+          if ((h.u || 0) > (x.u || 0)) { var nh = copy(h); if (!nh.resp && x.resp) { nh.resp = x.resp; nh.self = x.self; } st.hist[i] = nh; ch = true; }
+          else if (!x.resp && h.resp) { x.resp = copy(h.resp); x.self = copy(h.self); ch = true; }
+        });
+        st.hist.sort(function (a, b) { return hwhen(a) - hwhen(b); });
+        var at = function (f) { var r = null; st.hist.forEach(function (x, k) { if (f(x)) r = k; }); return r; };
+        st.rec = curKey ? at(function (x) { return hkey(x) === curKey; }) : null;
+        if (st.phase !== "running" && o.p && (o.u || 0) > (st.u || 0)) {
+          if (o.p === "done") {
+            var k = at(function (x) { return x.at && x.at === o.c && x.resp; });
+            if (k != null) {
+              var e = st.hist[k];
+              st.phase = "done"; st.rec = k; st.resp = copy(e.resp); st.self = copy(e.self); st.startAt = e.at; st.endedAt = e.en; st.auto = !!e.au; st.timed = !!e.timed; st.u = o.u; ch = true;
+            }
+          } else if (o.p === "intro" && st.phase === "done") { st.phase = "intro"; st.resp = {}; st.self = {}; st.rec = null; st.u = o.u; ch = true; }
+        }
+        if (ch) n++;
+      });
+      if (n) { REV = null; saveNow(); refreshAll(); }
+      return n;
+    }
+    function refreshAll() {
+      if (!S.open) return;
+      var st = S.t[S.cur];
+      if (st && st.phase === "running") renderPicker(); else { var y = window.scrollY; render(); window.scrollTo({ top: y }); }
+    }
+    window.__apInv = {
+      has: function () { return DATA.tests.some(function (t) { var st = S.t[t.id]; return st && st.hist && st.hist.length; }); },
+      data: bkData, merge: bkMerge, refresh: refreshAll, onSave: null
+    };
+
     /* ---------- DOM: tab + view ---------- */
     var mockTab = $("#tab-mock"), nav = $(".tabs");
     var tab = document.createElement("button");
@@ -740,6 +816,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     /* ---------- actions ---------- */
     function start(id) {
       var st = T(id);
+      REV = null; st.u = Date.now();
       st.phase = "running"; st.resp = {}; st.self = {}; st.startAt = Date.now();
       st.endAt = st.startAt + TESTS[id].minutes * 60000; st.endedAt = null; st.rec = null;
       saveNow(); render(); window.scrollTo({ top: 0 });
@@ -747,13 +824,14 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     function record(id) {
       var t = TESTS[id], st = T(id), R = totals(t, st);
       var rec = { d: new Date(st.endedAt || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
-        e: Math.round(R.e * 100) / 100, p: t.total, ug: R.ungraded, min: Math.max(1, Math.round(((st.endedAt || Date.now()) - st.startAt) / 60000)), timed: !!st.timed };
+        e: Math.round(R.e * 100) / 100, p: t.total, ug: R.ungraded, min: Math.max(1, Math.round(((st.endedAt || Date.now()) - st.startAt) / 60000)), timed: !!st.timed,
+        at: st.startAt, en: st.endedAt, au: !!st.auto, ms: missedOf(t, st), resp: copy(st.resp), self: copy(st.self), u: Date.now() };
       if (st.rec == null) { st.hist.push(rec); st.rec = st.hist.length - 1; } else st.hist[st.rec] = rec;
     }
     function submit(id, auto) {
       var st = T(id);
       if (st.phase !== "running") return;
-      st.phase = "done"; st.endedAt = st.timed ? Math.min(Date.now(), st.endAt) : Date.now(); st.auto = !!auto;
+      st.phase = "done"; st.endedAt = st.timed ? Math.min(Date.now(), st.endAt) : Date.now(); st.auto = !!auto; st.u = Date.now();
       S.filter = "all";
       record(id); saveNow(); tick();
       if (S.open && S.cur === id) { render(); window.scrollTo({ top: 0 }); } else if (S.open) renderPicker();
@@ -764,17 +842,17 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       var st = S.t[t.id];
       if (!st || st.phase === "intro") {
         var last = st && st.hist.length ? st.hist[st.hist.length - 1] : null;
-        return last ? { txt: "Last: " + pct(last.e, last.p) + "%", w: pct(last.e, last.p) } : { txt: "Not started", w: 0 };
+        return last ? { txt: "Last: " + pct(last.e, last.p) + "%" + (last.ms != null ? " · " + last.ms + " missed" : ""), w: pct(last.e, last.p) } : { txt: "Not started", w: 0 };
       }
       if (st.phase === "running") {
         var n = t.qs.filter(function (q) { return answered(q, st.resp[q.n]); }).length;
         return { txt: "In progress · " + n + "/" + t.qs.length, w: 0, run: true };
       }
       var R = totals(t, st);
-      return { txt: pct(R.e, t.total) + "%" + (R.ungraded ? " · " + R.ungraded + " to grade" : ""), w: pct(R.e, t.total) };
+      return { txt: pct(R.e, t.total) + "% · " + missedOf(t, st) + " missed" + (R.ungraded ? " · " + R.ungraded + " to grade" : ""), w: pct(R.e, t.total) };
     }
     function renderPicker() {
-      var t = TESTS[S.cur], st = S.t[S.cur];
+      var t = TESTS[S.cur], st = shown(S.cur);
       var lastGrp = null;
       var items = DATA.tests.map(function (x) {
         var s = statusOf(x);
@@ -798,7 +876,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
           (st.phase === "done" ? '<p class="small invkey"><span class="chip g">✓</span> full <span class="chip h">½</span> partial <span class="chip r">✗</span> none <span class="chip u">?</span> grade it</p>' : "") + "</details>";
       }
       picker.innerHTML = '<h2>' + esc(DATA.title) + '</h2><p class="tally">Full tests from this season’s invitationals, same questions and answer keys as the tournament papers.</p>' +
-        '<div class="plist">' + items + "</div>" + navHtml;
+        '<div class="plist">' + items + "</div>" + navHtml + (window.__apCloud ? window.__apCloud.panel("inv") : "");
     }
 
     /* ---------- render: one question ---------- */
@@ -869,7 +947,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       var hide = "";
       if (review && S.filter !== "all") {
         var vv = verdictOf(q, earned(q, v, st));
-        if (S.filter === "miss" && vv === "g") hide = " hide";
+        if (S.filter === "miss" && (vv === "g" || vv === "u")) hide = " hide";
         if (S.filter === "grade" && !(q.type === "fr" && answered(q, v))) hide = " hide";
       }
       return '<div class="mq' + hide + '" id="iq-' + q.n + '">' + h + "</div>";
@@ -894,25 +972,44 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       t.qs.forEach(function (q) { if (q.type === "fr") c.fr++; else c.auto++; if (q.tb) c.tb++; });
       return c;
     }
+    // every attempt at this test, newest first; cur = the one on screen (-1 for none)
+    function attemptsHtml(t, cur) {
+      var hist = T(t.id).hist;
+      if (!hist.length) return "";
+      var rows = hist.map(function (m, i) {
+        var p = pct(m.e, m.p), prev = i ? hist[i - 1] : null, d = prev ? p - pct(prev.e, prev.p) : null, secs = "";
+        if (m.resp) {
+          var R = totals(t, { phase: "done", resp: m.resp, self: m.self || {} });
+          if (t.secs.length > 1) secs = t.secs.map(function (x) { return esc(x) + " " + pct(R.sec[x][0], R.sec[x][1]) + "%"; }).join(" · ");
+        }
+        var when = m.at ? new Date(m.en || m.at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : m.d;
+        return '<li><span class="mk mono">' + p + '%</span><span class="tx"><span><b>Attempt ' + (i + 1) + "</b> · " + esc(when) +
+          (d == null ? "" : " · <b>" + (d > 0 ? "up " + d + "%" : d < 0 ? "down " + -d + "%" : "same score") + "</b>") + "</span>" +
+          '<span class="bar"><i class="g" style="width:' + p + '%"></i></span>' +
+          '<span class="small">' + fmt(m.e) + " / " + fmt(m.p) + " pts" + (m.ms != null ? " · " + fmt(m.ms) + " missed" : "") + " · " + fmt(m.min) + " min" + (m.ug ? " · " + fmt(m.ug) + " not graded" : "") + "</span>" +
+          (secs ? '<span class="small">' + secs + "</span>" : "") + "</span>" +
+          (i === cur ? '<span class="small invhere">Viewing</span>' : m.resp ? '<button type="button" class="btn small" data-att="' + i + '" aria-label="Review attempt ' + (i + 1) + '">Review</button>' : '<span class="small invhere">Answers not kept</span>') + "</li>";
+      });
+      return '<h3 class="parth">Your attempts</h3><ul class="qlist">' + rows.reverse().join("") + "</ul>";
+    }
     function render() {
+      if (REV && REV.id !== S.cur) REV = null;
       renderPicker();
-      var t = TESTS[S.cur], st = T(S.cur);
+      var t = TESTS[S.cur], st = shown(S.cur);
       if (st.phase === "running") return renderRunning(t, st);
       if (st.phase === "done") return renderDone(t, st);
-      var c = counts(t), hist = st.hist.slice(-5).reverse();
+      var c = counts(t);
       stage.innerHTML = '<div class="card qcard"><span class="eyebrow">2027 Invitationals' + (t.div ? " · Div " + esc(t.div) : "") + "</span><h1 class=\"card-title\">" + esc(t.name) + "</h1>" +
         "<p>The whole test from this invitational, the same as the uploaded paper: same questions, order, pictures, points and answer key.</p>" +
         '<ul class="plainlist"><li><b>' + t.qs.length + " questions, " + fmt(t.total) + " points</b> · " + t.secs.join(", ") + "</li>" +
         "<li>" + c.auto + " are graded for you (multiple choice, true/false, mark-all, matching and fill-in-the-blank). Mark-all questions give partial credit.</li>" +
         (c.fr ? "<li>" + c.fr + " are written answers. After you submit, compare with the tournament’s expected answer and give yourself points.</li>" : "") +
         (c.tb ? "<li>" + c.tb + " tiebreaker questions are marked TB.</li>" : "") +
-        "<li>Your answers save as you go on this device, even if you close the page.</li></ul>" +
+        "<li>Your answers save as you go on this device, even if you close the page. Finished tests also go to your cloud backup.</li></ul>" +
         '<p class="flabel">Timer</p><div class="seg" id="invTime"><button type="button" data-timed="1" aria-pressed="' + !!st.timed + '">' + t.minutes + "-minute timer</button>" +
         '<button type="button" data-timed="0" aria-pressed="' + !st.timed + '">No timer</button></div>' +
         '<div class="btns" style="margin-top:14px"><button type="button" class="btn primary" id="invStart">Start the test</button></div>' + dlHtml(t) +
-        (hist.length ? '<h3 class="parth">Your past attempts</h3><ul class="qlist">' + hist.map(function (m) {
-          return '<li><span class="mk mono">' + pct(m.e, m.p) + '%</span><span class="tx">' + esc(m.d) + " · " + fmt(m.e) + " / " + fmt(m.p) + " pts · " + m.min + " min" + (m.ug ? " · " + m.ug + " not graded" : "") + "</span></li>";
-        }).join("") + "</ul>" : "") + "</div>";
+        attemptsHtml(t, -1) + "</div>";
       $$("#invTime button").forEach(function (b) { b.onclick = function () { st.timed = b.dataset.timed === "1"; saveNow(); render(); }; });
       $("#invStart").onclick = function () { start(t.id); };
       wireDl(t);
@@ -935,16 +1032,16 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       var box = function (n, l) { return '<div><div class="n mono">' + n + '</div><div class="l">' + esc(l) + "</div></div>"; };
       var secBoxes = t.secs.map(function (s) { return box(fmt(R.sec[s][0]) + " / " + fmt(R.sec[s][1]), s); }).join("");
       var used = Math.max(1, Math.round((st.endedAt - st.startAt) / 60000));
-      var seg = [["all", "All questions"], ["miss", "Missed or partial"], ["grade", "My written answers"]].map(function (f) {
+      var seg = [["all", "All questions"], ["miss", "Missed or partial (" + missedOf(t, st) + ")"], ["grade", "My written answers"]].map(function (f) {
         return '<button type="button" data-filter="' + f[0] + '" aria-pressed="' + (S.filter === f[0]) + '">' + f[1] + "</button>";
       }).join("");
-      stage.innerHTML = '<div class="card qcard"><span class="eyebrow">' + esc(t.name) + " · results · " + used + " min" + (st.auto ? " (time ran out)" : "") + "</span>" +
+      stage.innerHTML = '<div class="card qcard"><span class="eyebrow">' + esc(t.name) + (st.rev ? " · attempt " + (T(t.id).hist.indexOf(REV.h) + 1) + " · " + esc(REV.h.d) : " · results") + " · " + used + " min" + (st.auto ? " (time ran out)" : "") + "</span>" +
         '<p class="score mono">' + pct(R.e, t.total) + "%</p><p>" + fmt(R.e) + " of " + fmt(t.total) + " points" +
         (R.tb.length ? " · tiebreakers " + fmt(R.tb.reduce(function (a, x) { return a + (x.g || 0); }, 0)) + " / " + fmt(R.tb.reduce(function (a, x) { return a + x.p; }, 0)) : "") + "</p>" +
         '<div class="secscore">' + box(fmt(R.auto[0]) + " / " + fmt(R.auto[1]), "Graded for you") + (R.self[1] ? box(fmt(R.self[0]) + " / " + fmt(R.self[1]), "Written (you grade)") : "") + "</div>" +
         '<div class="secscore">' + secBoxes + "</div>" +
         (R.ungraded ? '<p class="small" style="margin-top:10px">' + R.ungraded + " written answer" + (R.ungraded === 1 ? "" : "s") + " still need grading. They count as 0 until you give yourself points below.</p>" : "") +
-        '<div class="btns" style="margin-top:12px" id="invAgain"><button type="button" class="btn" data-act="retake">Retake this test</button></div></div>' +
+        '<div class="btns" style="margin-top:12px" id="invAgain">' + (st.rev ? '<button type="button" class="btn" data-act="back">Back</button>' : '<button type="button" class="btn" data-act="retake">Retake this test</button>') + "</div>" + attemptsHtml(t, st.rev ? T(t.id).hist.indexOf(REV.h) : st.rec) + "</div>" +
         '<div class="card paper"><div class="paperhead"><span class="eyebrow">Answer review</span><p class="small" style="margin:4px 0 8px">Green is the correct answer; your pick is marked “your pick”. For written answers, compare with the expected answer and tap your points.</p>' +
         '<div class="seg" id="invFilter">' + seg + "</div></div>" + paper(t, st, true) + "</div>";
     }
@@ -1013,7 +1110,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     /* ---------- events ---------- */
     picker.addEventListener("click", function (e) {
       var p = e.target.closest(".pitem");
-      if (p) { S.cur = p.dataset.t; saveNow(); render(); window.scrollTo({ top: 0 }); return; }
+      if (p) { REV = null; S.filter = "all"; S.cur = p.dataset.t; saveNow(); render(); window.scrollTo({ top: 0 }); return; }
       var j = e.target.closest("[data-jump]");
       if (j) jump(+j.dataset.jump);
     });
@@ -1025,20 +1122,23 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1400);
     }
     stage.addEventListener("click", function (e) {
-      var t = TESTS[S.cur], st = T(S.cur);
+      var t = TESTS[S.cur], st = shown(S.cur);
       var z = e.target.closest("img[data-zoom]");
       if (z) { lb.querySelector("img").src = z.src; lb.querySelector("img").alt = z.alt; lb.hidden = false; lb.querySelector(".invlb-x").focus(); return; }
       var j = e.target.closest("[data-jump]");
       if (j) { jump(+j.dataset.jump); return; }
+      var at = e.target.closest("[data-att]");
+      if (at) { var h = T(S.cur).hist[+at.dataset.att]; if (h && h.resp) { h.self = h.self || {}; REV = T(S.cur).phase === "done" && T(S.cur).rec === +at.dataset.att ? null : { id: S.cur, h: h }; S.filter = "all"; render(); window.scrollTo({ top: 0 }); } return; }
       var a = e.target.closest("[data-act]");
       if (a) {
         var act = a.dataset.act;
+        if (act === "back") { REV = null; S.filter = "all"; render(); window.scrollTo({ top: 0 }); return; }
         if (act === "ask") askSubmit($("#invSub"));
         else if (act === "ask2") { window.scrollTo({ top: 0 }); askSubmit($("#invSub")); }
         else if (act === "yes") submit(S.cur, false);
         else if (act === "no") $("#invSub").innerHTML = '<button type="button" class="btn primary" data-act="ask">Submit test</button>';
-        else if (act === "retake") $("#invAgain").innerHTML = '<span class="small">Start over? Your answers here are cleared (your score stays in past attempts).</span><button type="button" class="btn primary" data-act="retake-yes">Yes, retake</button><button type="button" class="btn" data-act="retake-no">Cancel</button>';
-        else if (act === "retake-yes") { st.phase = "intro"; st.resp = {}; st.self = {}; st.rec = null; saveNow(); render(); window.scrollTo({ top: 0 }); }
+        else if (act === "retake") $("#invAgain").innerHTML = '<span class="small">Start over? This attempt, with its answers, stays in your attempts list.</span><button type="button" class="btn primary" data-act="retake-yes">Yes, retake</button><button type="button" class="btn" data-act="retake-no">Cancel</button>';
+        else if (act === "retake-yes") { st.phase = "intro"; st.resp = {}; st.self = {}; st.rec = null; st.u = Date.now(); saveNow(); render(); window.scrollTo({ top: 0 }); }
         else if (act === "retake-no") $("#invAgain").innerHTML = '<button type="button" class="btn" data-act="retake">Retake this test</button>';
         return;
       }
@@ -1046,7 +1146,10 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       if (f) { S.filter = f.dataset.filter; saveNow(); refreshDone(true); return; }
       var sg = e.target.closest("[data-sg]");
       if (sg && st.phase === "done") {
-        st.self[+sg.dataset.sg] = +sg.dataset.val; record(S.cur); saveNow(); refreshDone(true); return;
+        st.self[+sg.dataset.sg] = +sg.dataset.val;
+        if (st.rev) { var RR = totals(t, st); REV.h.e = Math.round(RR.e * 100) / 100; REV.h.ug = RR.ungraded; REV.h.ms = missedOf(t, st); REV.h.u = Date.now(); }
+        else { st.u = Date.now(); record(S.cur); }
+        saveNow(); refreshDone(true); return;
       }
       var o = e.target.closest(".opt[data-n]");
       if (!o || st.phase !== "running") return;
@@ -1085,6 +1188,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     lb.addEventListener("click", function () { lb.hidden = true; });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) lb.hidden = true; });
 
+    upgradeOld();
     tick();
     if (S.open) setOpen(true), render();
   }
@@ -1250,7 +1354,8 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else { a[0] = Math.random() * 4e9; a[1] = Math.random() * 4e9; }
       return w[a[0] % w.length] + "-" + (1000 + a[1] % 9000);
     }
-    function cbHas() { return Object.keys(S.nd || {}).length > 0 || DATA.tests.some(function (t) { var s = S.t[t.id]; return s && s.phase && s.phase !== "intro"; }); }
+    function cbInv() { return window.__apInv || null; }
+    function cbHas() { return !!(cbInv() && cbInv().has()) || Object.keys(S.nd || {}).length > 0 || DATA.tests.some(function (t) { var s = S.t[t.id]; return s && s.phase && s.phase !== "intro"; }); }
     function cbName() {
       var n = ""; try { n = (JSON.parse(localStorage.getItem("ap-stations-sync") || "{}").name || ""); } catch (e) {}
       return n;
@@ -1267,7 +1372,14 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         o.tx = hx; o.sx = hs; out[t.id] = o;
       });
       var nd = {}; Object.keys(S.nd || {}).forEach(function (id) { if (TESTS[id]) nd[id] = S.nd[id]; });
-      return JSON.stringify({ ox: 1, t: out, nd: nd });
+      var pay = { ox: 1, t: out, nd: nd };
+      if (!cbInv()) return JSON.stringify(pay);
+      var js = "", keep = [1e9, 10, 5, 2, 1];
+      for (var i = 0; i < keep.length; i++) { // the sheet holds about 540,000 characters: if needed, back up answers for the newest attempts only
+        pay.inv = cbInv().data(keep[i]); js = JSON.stringify(pay);
+        if (js.length <= 530000) break;
+      }
+      return js;
     }
     function cbSummary() {
       var done = DATA.tests.filter(function (t) { var s = S.t[t.id]; return s && s.phase === "done"; }).length;
@@ -1278,17 +1390,20 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     function cbText() {
       if (!cbUrl()) return "";
       if (cb.cap === null) return "Checking the backup sheet…";
+      if (cb.cap === false && cb.net) return "Can’t reach the backup sheet from here. Results are saved on this device only";
       if (cb.cap === false) return "Not on yet: the Google script needs the update (see the setup steps)";
       if (cb.state === "saving") return "Backing up…";
       if (cb.state === "err") return cb.err;
-      if (!cb.meta.code || (cb.meta.isNew && !cbHas())) return "Backup starts after your first quiz";
+      if (!cb.meta.code || (cb.meta.isNew && !cbHas())) return "Backup starts after your first quiz or test";
       if (cb.dirty) return "Backing up soon…";
       if (cb.meta.at) { var m = Math.floor((Date.now() - cb.meta.at) / 60000); return "Backed up " + (m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : "on " + new Date(cb.meta.at).toLocaleDateString()); }
       return "Saved on this device";
     }
     function cbPaint() {
-      var a = document.getElementById("oxCbStatus"); if (a) a.textContent = cbText();
-      var b = document.getElementById("oxCbCode"); if (b) b.textContent = cb.meta.code || practiceCode() || "(created after your first quiz)";
+      ["ox", "inv"].forEach(function (p) {
+      var a = document.getElementById(p + "CbStatus"); if (a) a.textContent = cbText();
+      var b = document.getElementById(p + "CbCode"); if (b) b.textContent = cb.meta.code || practiceCode() || "(created after your first quiz or test)";
+      });
     }
     function cbChanged() {
       if (!cbOn() || !cbHas()) return;
@@ -1301,6 +1416,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       if (!cbOn()) return;
       if (cb.busy) { cb.timer = setTimeout(cbPush, 3000); return; }
       if (!cbHas()) return;
+      if (!cb.pulled && !cb.meta.isNew) { clearTimeout(cb.timer); cb.timer = setTimeout(cbPush, 5000); return; } // read the sheet first, so another device's results aren't overwritten
       var pc = practiceCode(); if (pc && cb.meta.code !== pc) { cb.meta.code = pc; cb.meta.isNew = true; cb.meta.at = 0; cbSave(); }
       if (!cb.meta.code) { cb.meta.code = practiceCode() || cbNewCode(); cb.meta.isNew = true; cbSave(); }
       cb.busy = true; cb.state = "saving"; cbPaint();
@@ -1320,7 +1436,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     }
     function cbFetch(code) { return fetch(CU + (CU.indexOf("?") >= 0 ? "&" : "?") + "action=load&kind=ox&code=" + encodeURIComponent(code)).then(function (r) { return r.json(); }); }
     function cbMerge(obj) {
-      var ids = [], ndAdded = 0;
+      var ids = [], ndAdded = 0, invN = cbInv() && obj.inv ? cbInv().merge(obj.inv) : 0;
       Object.keys(obj.nd || {}).forEach(function (id) { if (TESTS[id] && !S.nd[id]) { S.nd[id] = obj.nd[id]; ndAdded++; } });
       if (ndAdded && !Object.keys(obj.t || {}).length) saveNow();
       Object.keys(obj.t || {}).forEach(function (id) {
@@ -1349,7 +1465,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         });
         saveNow();
       } else if (ndAdded) saveNow();
-      return ids.length + ndAdded;
+      return ids.length + ndAdded + invN;
     }
     function cbRestore(raw) {
       var e = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
@@ -1359,35 +1475,50 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         if (!r || !r.ok) return { ok: false, msg: "Couldn’t reach the backup sheet. Try again." };
         if (!r.found) return { ok: false, msg: "No backup found for " + e + "." };
         var d; try { d = JSON.parse(r.data); } catch (x) { d = null; }
-        if (!d || !d.ox) return { ok: false, msg: "That backup has no textbook quizzes yet." };
+        if (!d || !d.ox) return { ok: false, msg: "That backup has no quizzes or tests yet." };
         var n = cbMerge(d);
-        cb.meta.code = e; cb.meta.isNew = false; cb.meta.at = Date.now(); cb.last = ""; cbSave();
+        cb.pulled = true; cb.meta.code = e; cb.meta.isNew = false; cb.meta.at = Date.now(); cb.last = ""; cbSave();
         cb.dirty = true; clearTimeout(cb.timer); cb.timer = setTimeout(cbPush, 5000);
-        return { ok: true, msg: "Brought back " + n + " quiz" + (n === 1 ? "" : "zes") + " and notes from " + e + "." };
+        return { ok: true, msg: n ? "Brought back " + n + " result" + (n === 1 ? "" : "s") + " from " + e + "." : "Everything from " + e + " is already here." };
       }, function () { return { ok: false, msg: "Couldn’t reach the backup sheet. Check your internet and try again." }; });
     }
     window.addEventListener("pagehide", function () {
-      if (!cbOn() || !cb.dirty || !cbHas() || !cb.meta.code || !navigator.sendBeacon) return;
+      if (!cbOn() || !cb.dirty || (!cb.pulled && !cb.meta.isNew) || !cbHas() || !cb.meta.code || !navigator.sendBeacon) return;
       try { navigator.sendBeacon(CU, new Blob([JSON.stringify({ kind: "ox", code: cb.meta.code, name: cbName(), isNew: cb.meta.isNew, data: cbData(), summary: cbSummary() })], { type: "text/plain;charset=utf-8" })); } catch (e) {}
     });
     if (cbUrl()) {
-      fetch(CU + (CU.indexOf("?") >= 0 ? "&" : "?") + "action=ping").then(function (r) { return r.json(); }).then(function (j) { cb.cap = !!(j && j.ox); }).catch(function () { cb.cap = false; })
-        .then(function () { cbPaint(); try { if (picker) renderPicker(); } catch (e) {} if (cbOn()) { cbChanged(); } });
+      fetch(CU + (CU.indexOf("?") >= 0 ? "&" : "?") + "action=ping").then(function (r) { return r.json(); }).then(function (j) { cb.cap = !!(j && j.ox); }).catch(function () { cb.cap = false; cb.net = true; })
+        .then(function () { cbPaint(); try { if (picker) renderPicker(); } catch (e) {} try { if (cbInv()) cbInv().refresh(); } catch (e) {} cbPull(); });
     }
-    setTimeout(function () {
-      if (!cbOn() || !cb.meta.code || cb.meta.isNew) return;
-      cbFetch(cb.meta.code).then(function (r) {
-        if (!r || !r.ok || !r.found) { if (r && r.ok && !r.found) { cb.dirty = true; cbPush(); } return; }
-        var d = JSON.parse(r.data); if (d && d.ox && cbMerge(d)) { renderPicker(); render(); }
-      }).catch(function () {});
-    }, 1500);
-    function cbPanel() {
+    // read this code's saved results from the sheet, add what's missing here, then back up
+    function cbPull() {
+      if (!cbOn() || cb.pulling) return;
+      var pc = practiceCode(), c = pc || (cb.meta.isNew ? "" : cb.meta.code);
+      cb.tried = pc;
+      if (!c) { cb.pulled = true; cbChanged(); return; }
+      cb.pulling = true;
+      cbFetch(c).then(function (r) {
+        if (!r || !r.ok) throw new Error("load");
+        var d = null, n = 0;
+        if (r.found) {
+          if (cb.meta.code !== c || cb.meta.isNew) { cb.meta.code = c; cb.meta.isNew = false; cbSave(); }
+          try { d = JSON.parse(r.data); } catch (x) {}
+          if (d && d.ox) n = cbMerge(d);
+        }
+        cb.pulled = true; cb.pulling = false;
+        if (n) { renderPicker(); render(); }
+        cbChanged(); cbPaint();
+      }).catch(function () { cb.pulling = false; setTimeout(cbPull, 30000); });
+    }
+    setInterval(function () { var pc = practiceCode(); if (cbOn() && cb.pulled && pc && pc !== cb.meta.code && pc !== cb.tried) cbPull(); }, 3000);
+    function cbPanel(p) {
       if (!cbUrl()) return "";
-      return '<div class="oxcloud" style="margin:8px 0"><p class="small" style="margin:0"><b>Cloud backup</b> · <span id="oxCbStatus">' + esc(cbText()) + '</span></p>' +
-        '<p class="small" style="margin:4px 0">Your backup code (same as Practice): <b class="mono" id="oxCbCode">' + esc(cb.meta.code || practiceCode() || "(created after your first quiz)") + '</b></p>' +
-        '<div class="btns"><input id="oxCbIn" placeholder="LUNG-4821" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:150px">' +
+      p = p || "ox";
+      return '<div class="oxcloud" style="margin:8px 0"><p class="small" style="margin:0"><b>Cloud backup</b> · <span id="' + p + 'CbStatus">' + esc(cbText()) + '</span></p>' +
+        '<p class="small" style="margin:4px 0">Your backup code (same as Practice): <b class="mono" id="' + p + 'CbCode">' + esc(cb.meta.code || practiceCode() || "(created after your first quiz or test)") + '</b></p>' +
+        '<div class="btns"><input id="' + p + 'CbIn" placeholder="LUNG-4821" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:150px">' +
         '<button type="button" class="btn" data-bk="cbuse">Bring back from code</button><button type="button" class="btn quiet" data-bk="cbnow">Back up now</button></div>' +
-        '<p class="small" id="oxCbMsg" role="status"></p></div>';
+        '<p class="small" id="' + p + 'CbMsg" role="status"></p></div>';
     }
     reconcile();
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(); });
@@ -1474,15 +1605,17 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     view.innerHTML = '<aside class="picker" id="oxPicker" aria-label="Choose a test"></aside><section class="stage"><div class="stage-in" id="oxStage"></div></section>';
     mainEl.parentNode.insertBefore(view, mainEl.nextSibling);
     var picker = $("#oxPicker"), stage = $("#oxStage");
-    picker.addEventListener("click", function (e) {
+    window.__apCloud = { panel: cbPanel };
+    [["ox", picker], ["inv", $("#invPicker")]].forEach(function (P) { if (P[1]) P[1].addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("[data-bk]") : null; if (!b) return;
-      if (b.dataset.bk === "cbnow") { cb.dirty = true; cbPush(); var m1 = $("#oxCbMsg"); if (m1) m1.textContent = cbHas() ? "Backing up…" : "Take a quiz first, then back up."; return; }
+      if (b.dataset.bk === "cbnow") { cb.dirty = true; cbPush(); var m1 = $("#" + P[0] + "CbMsg"); if (m1) m1.textContent = cbHas() ? "Backing up…" : "Finish a quiz or test first, then back up."; return; }
       if (b.dataset.bk === "cbuse") {
-        var inp = $("#oxCbIn"), m2 = $("#oxCbMsg"); if (m2) m2.textContent = "Looking for your backup…";
-        cbRestore(inp && inp.value).then(function (r) { if (r.ok) { renderPicker(); render(); } var m3 = $("#oxCbMsg"); if (m3) m3.textContent = r.msg; });
+        var inp = $("#" + P[0] + "CbIn"), m2 = $("#" + P[0] + "CbMsg"); if (m2) m2.textContent = "Looking for your backup…";
+        cbRestore(inp && inp.value).then(function (r) { if (r.ok) { renderPicker(); render(); } var m3 = $("#" + P[0] + "CbMsg"); if (m3) m3.textContent = r.msg; });
         return;
       }
-    });
+    }); });
+    if (cbInv()) { cbInv().onSave = cbChanged; cbInv().refresh(); }
 
     var lb = document.createElement("div");
     lb.className = "invlb"; lb.hidden = true; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Enlarged image");
