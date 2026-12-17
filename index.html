@@ -426,7 +426,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
 /* review: correct answer in green; your pick keeps the blue "selected" look plus a bold "your pick" label */
 .opt.wrong, .opt.wrong[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .opt.right, .opt.right[aria-pressed="true"] { border-color: var(--ok); background: var(--ok-bg); box-shadow: inset 0 0 0 2px var(--ok); }
-.invhere { flex: none; align-self: center; white-space: nowrap; }
+.invhere { flex: none; align-self: center; max-width: 7.5em; text-align: right; }
 .invpick { font-style: normal; font-weight: 700; }
 
 /* multi-part stems keep their line breaks */
@@ -619,7 +619,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       return S.t[id];
     }
     var saveTimer = null;
-    function saveNow() { clearTimeout(saveTimer); saveTimer = null; try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} try { if (window.__apInv && window.__apInv.onSave) window.__apInv.onSave(); } catch (e) {} }
+    function saveNow() { clearTimeout(saveTimer); saveTimer = null; try { tabMerge(); } catch (e) {} try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} try { if (window.__apInv && window.__apInv.onSave) window.__apInv.onSave(); } catch (e) {} }
     function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
     window.addEventListener("pagehide", saveNow);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") saveNow(); });
@@ -687,6 +687,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     function missedOf(t, st) { return t.qs.filter(function (q) { var v = verdictOf(q, earned(q, st.resp[q.n], st)); return v === "r" || v === "h"; }).length; }
 
     /* ---------- past attempts: each one keeps its answers, so its missed questions can be opened later ---------- */
+    var SHOW = null; // id of the test whose latest finished attempt is open for review (answers are hidden until Review is pressed)
     var REV = null; // the past attempt being looked at: { id, h }
     function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
     function shown(id) {
@@ -699,12 +700,68 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         st.hist = st.hist || []; st.resp = st.resp || {}; st.self = st.self || {};
         if (st.phase !== "done" || (st.rec != null && st.hist[st.rec] && st.hist[st.rec].resp)) return;
         if (st.rec == null && st.hist.length) st.rec = st.hist.length - 1;
+        var was = st.rec != null && st.hist[st.rec] ? hkey(st.hist[st.rec]) : "";
         record(t.id); st.hist[st.rec].u = st.u = st.u || st.endedAt || 1;
+        if (was) st.hist[st.rec].up = was;
       });
     }
 
     /* ---------- backup (sent with the Textbooks backup, same code and same Sheet) ---------- */
     function hkey(h) { return h.at ? "a" + h.at : "l" + [h.d, h.e, h.p, h.min].join("|"); }
+    // the same attempt: same start time, or an old score-only copy of one that has since been upgraded
+    function hfind(list, h) {
+      var r = -1, k = hkey(h);
+      list.forEach(function (x, i) { if (hkey(x) === k) r = i; });
+      if (r < 0) list.forEach(function (x, i) { if ((x.up && !h.at && x.up === k) || (h.up && !x.at && h.up === hkey(x))) r = i; });
+      return r;
+    }
+    // add attempts from another copy (other tab, other device) to this list
+    function addAttempts(st, list) {
+      var curH = st.rec != null ? st.hist[st.rec] : null, curKey = curH ? hkey(curH) : null, ch = false;
+      (list || []).forEach(function (h) {
+        if (!h || typeof h !== "object") return;
+        var i = hfind(st.hist, h);
+        if (i < 0) { st.hist.push(copy(h)); ch = true; return; }
+        var x = st.hist[i];
+        if ((h.u || 0) > (x.u || 0)) { var nh = copy(h); if (!nh.resp && x.resp) { nh.resp = x.resp; nh.self = x.self; } st.hist[i] = nh; if (x === curH) curKey = hkey(nh); ch = true; }
+        else if (!x.resp && h.resp) { x.resp = copy(h.resp); x.self = copy(h.self); ch = true; }
+      });
+      if (ch) st.hist.sort(function (a, b) { return hwhen(a) - hwhen(b); });
+      var r = null;
+      if (curKey) st.hist.forEach(function (x, k) { if (hkey(x) === curKey) r = k; });
+      st.rec = r;
+      return ch;
+    }
+    // the app can be open in two tabs: before saving, take in what the other tab saved so neither wipes the other
+    function tabMerge() {
+      var d = JSON.parse(localStorage.getItem(SK) || "null"), any = false;
+      if (!d || !d.t) return false;
+      Object.keys(d.t).forEach(function (id) {
+        if (!TESTS[id]) { if (!S.t[id]) S.t[id] = d.t[id]; return; }
+        var o = d.t[id]; if (!o) return;
+        var st = T(id), ch = addAttempts(st, o.hist);
+        if ((o.u || 0) > (st.u || 0)) { // the other tab did something newer with this test: use its state, keep the full attempts list
+          var all = st.hist, ok = o.rec != null && o.hist && o.hist[o.rec] ? hfind(all, o.hist[o.rec]) : -1;
+          Object.keys(st).forEach(function (k) { delete st[k]; });
+          Object.assign(st, copy(o)); st.hist = all; st.rec = ok < 0 ? null : ok; ch = true;
+        }
+        if (ch) any = true;
+      });
+      if (REV) { var ri = hfind(T(REV.id).hist, REV.h); if (ri >= 0) REV.h = T(REV.id).hist[ri]; }
+      return any;
+    }
+    window.addEventListener("storage", function (e) {
+      if (e.key !== SK || !e.newValue) return;
+      try {
+        var any = tabMerge(), d = JSON.parse(e.newValue), lost = false;
+        Object.keys(S.t).forEach(function (id) { // an older tab saved over newer results: put them back
+          var mine = S.t[id], o = (d.t || {})[id];
+          if ((mine.hist || []).some(function (h) { return h.at && hfind((o && o.hist) || [], h) < 0; }) || (mine.u || 0) > ((o && o.u) || 0)) lost = true;
+        });
+        if (lost) saveNow();
+        if (any) refreshAll();
+      } catch (x) {}
+    });
     function hwhen(h) { return h.at || Date.parse(h.d) || 0; }
     function bkData(keep) { // keep = how many of the newest attempts per test carry their answers
       var out = {};
@@ -722,18 +779,8 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       var n = 0;
       Object.keys(inc || {}).forEach(function (id) {
         var o = inc[id]; if (!TESTS[id] || !o || !Array.isArray(o.h)) return;
-        var st = T(id), curKey = st.rec != null && st.hist[st.rec] ? hkey(st.hist[st.rec]) : null, ch = false;
-        o.h.forEach(function (h) {
-          if (!h || typeof h !== "object") return;
-          var i = -1; st.hist.forEach(function (x, k) { if (hkey(x) === hkey(h)) i = k; });
-          if (i < 0) { st.hist.push(copy(h)); ch = true; return; }
-          var x = st.hist[i];
-          if ((h.u || 0) > (x.u || 0)) { var nh = copy(h); if (!nh.resp && x.resp) { nh.resp = x.resp; nh.self = x.self; } st.hist[i] = nh; ch = true; }
-          else if (!x.resp && h.resp) { x.resp = copy(h.resp); x.self = copy(h.self); ch = true; }
-        });
-        st.hist.sort(function (a, b) { return hwhen(a) - hwhen(b); });
+        var st = T(id), ch = addAttempts(st, o.h);
         var at = function (f) { var r = null; st.hist.forEach(function (x, k) { if (f(x)) r = k; }); return r; };
-        st.rec = curKey ? at(function (x) { return hkey(x) === curKey; }) : null;
         if (st.phase !== "running" && o.p && (o.u || 0) > (st.u || 0)) {
           if (o.p === "done") {
             var k = at(function (x) { return x.at && x.at === o.c && x.resp; });
@@ -745,7 +792,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         }
         if (ch) n++;
       });
-      if (n) { REV = null; saveNow(); refreshAll(); }
+      if (n) { saveNow(); refreshAll(); }
       return n;
     }
     function refreshAll() {
@@ -785,7 +832,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       if (on) $$(".tab").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
     }
     document.addEventListener("click", function (e) { var o = e.target.closest && e.target.closest(".itab"); if (o && o !== tab && S.open) setOpen(false); }, true);
-    tab.addEventListener("click", function () { setOpen(true); render(); window.scrollTo({ top: 0 }); });
+    tab.addEventListener("click", function () { REV = null; SHOW = null; setOpen(true); render(); window.scrollTo({ top: 0 }); });
     $$(".tab").forEach(function (b) { b.addEventListener("click", function () { if (S.open) setOpen(false); }); });
 
     /* ---------- clock ---------- */
@@ -816,7 +863,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     /* ---------- actions ---------- */
     function start(id) {
       var st = T(id);
-      REV = null; st.u = Date.now();
+      REV = null; SHOW = null; st.u = Date.now();
       st.phase = "running"; st.resp = {}; st.self = {}; st.startAt = Date.now();
       st.endAt = st.startAt + TESTS[id].minutes * 60000; st.endedAt = null; st.rec = null;
       saveNow(); render(); window.scrollTo({ top: 0 });
@@ -826,6 +873,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       var rec = { d: new Date(st.endedAt || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
         e: Math.round(R.e * 100) / 100, p: t.total, ug: R.ungraded, min: Math.max(1, Math.round(((st.endedAt || Date.now()) - st.startAt) / 60000)), timed: !!st.timed,
         at: st.startAt, en: st.endedAt, au: !!st.auto, ms: missedOf(t, st), resp: copy(st.resp), self: copy(st.self), u: Date.now() };
+      if (st.rec != null && st.hist[st.rec] && st.hist[st.rec].up) rec.up = st.hist[st.rec].up;
       if (st.rec == null) { st.hist.push(rec); st.rec = st.hist.length - 1; } else st.hist[st.rec] = rec;
     }
     function submit(id, auto) {
@@ -863,7 +911,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
           '<span class="bar"><i class="g" style="width:' + s.w + '%"></i></span></button>';
       }).join("");
       var navHtml = "";
-      if (st && (st.phase === "running" || st.phase === "done")) {
+      if (st && (st.phase === "running" || (st.phase === "done" && (st.rev || SHOW === S.cur)))) {
         var chips = t.qs.map(function (q) {
           var cls = "";
           if (st.phase === "running") cls = answered(q, st.resp[q.n]) ? "a" : "";
@@ -988,7 +1036,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
           '<span class="bar"><i class="g" style="width:' + p + '%"></i></span>' +
           '<span class="small">' + fmt(m.e) + " / " + fmt(m.p) + " pts" + (m.ms != null ? " · " + fmt(m.ms) + " missed" : "") + " · " + fmt(m.min) + " min" + (m.ug ? " · " + fmt(m.ug) + " not graded" : "") + "</span>" +
           (secs ? '<span class="small">' + secs + "</span>" : "") + "</span>" +
-          (i === cur ? '<span class="small invhere">Viewing</span>' : m.resp ? '<button type="button" class="btn small" data-att="' + i + '" aria-label="Review attempt ' + (i + 1) + '">Review</button>' : '<span class="small invhere">Answers not kept</span>') + "</li>";
+          (i === cur ? '<span class="small invhere">Viewing</span>' : m.resp ? '<button type="button" class="btn small" data-att="' + i + '" aria-label="Review attempt ' + (i + 1) + '">Review</button>' : '<span class="small invhere">Score only (older version)</span>') + "</li>";
       });
       return '<h3 class="parth">Your attempts</h3><ul class="qlist">' + rows.reverse().join("") + "</ul>";
     }
@@ -1028,7 +1076,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       box.innerHTML = '<span class="small">' + (left ? left + " left blank. " : "") + 'Submit now? You can’t change answers after.</span><button type="button" class="btn primary" data-act="yes">Yes, submit</button><button type="button" class="btn" data-act="no">Keep working</button>';
     }
     function renderDone(t, st) {
-      var R = totals(t, st);
+      var R = totals(t, st), open = !!st.rev || SHOW === t.id;
       var box = function (n, l) { return '<div><div class="n mono">' + n + '</div><div class="l">' + esc(l) + "</div></div>"; };
       var secBoxes = t.secs.map(function (s) { return box(fmt(R.sec[s][0]) + " / " + fmt(R.sec[s][1]), s); }).join("");
       var used = Math.max(1, Math.round((st.endedAt - st.startAt) / 60000));
@@ -1040,10 +1088,10 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         (R.tb.length ? " · tiebreakers " + fmt(R.tb.reduce(function (a, x) { return a + (x.g || 0); }, 0)) + " / " + fmt(R.tb.reduce(function (a, x) { return a + x.p; }, 0)) : "") + "</p>" +
         '<div class="secscore">' + box(fmt(R.auto[0]) + " / " + fmt(R.auto[1]), "Graded for you") + (R.self[1] ? box(fmt(R.self[0]) + " / " + fmt(R.self[1]), "Written (you grade)") : "") + "</div>" +
         '<div class="secscore">' + secBoxes + "</div>" +
-        (R.ungraded ? '<p class="small" style="margin-top:10px">' + R.ungraded + " written answer" + (R.ungraded === 1 ? "" : "s") + " still need grading. They count as 0 until you give yourself points below.</p>" : "") +
-        '<div class="btns" style="margin-top:12px" id="invAgain">' + (st.rev ? '<button type="button" class="btn" data-act="back">Back</button>' : '<button type="button" class="btn" data-act="retake">Retake this test</button>') + "</div>" + attemptsHtml(t, st.rev ? T(t.id).hist.indexOf(REV.h) : st.rec) + "</div>" +
+        (R.ungraded ? '<p class="small" style="margin-top:10px">' + R.ungraded + " written answer" + (R.ungraded === 1 ? "" : "s") + " still not graded, counted as 0. " + (open ? "Give yourself points below." : "Press Review to give yourself points.") + "</p>" : "") +
+        '<div class="btns" style="margin-top:12px" id="invAgain">' + (open ? '<button type="button" class="btn" data-act="back">Back</button>' : '<button type="button" class="btn" data-act="retake">Retake this test</button>') + "</div>" + attemptsHtml(t, st.rev ? T(t.id).hist.indexOf(REV.h) : open ? st.rec : -1) + "</div>" + (!open ? "" :
         '<div class="card paper"><div class="paperhead"><span class="eyebrow">Answer review</span><p class="small" style="margin:4px 0 8px">Green is the correct answer; your pick is marked “your pick”. For written answers, compare with the expected answer and tap your points.</p>' +
-        '<div class="seg" id="invFilter">' + seg + "</div></div>" + paper(t, st, true) + "</div>";
+        '<div class="seg" id="invFilter">' + seg + "</div></div>" + paper(t, st, true) + "</div>");
     }
     /* ---------- download as a paper test (PDF): blank test + answer key, like the Food Science app ---------- */
     function pdfEl(id, kind) { return document.getElementById("invpdf-" + id + "-" + kind); }
@@ -1110,7 +1158,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     /* ---------- events ---------- */
     picker.addEventListener("click", function (e) {
       var p = e.target.closest(".pitem");
-      if (p) { REV = null; S.filter = "all"; S.cur = p.dataset.t; saveNow(); render(); window.scrollTo({ top: 0 }); return; }
+      if (p) { REV = null; SHOW = null; S.filter = "all"; S.cur = p.dataset.t; saveNow(); render(); window.scrollTo({ top: 0 }); return; }
       var j = e.target.closest("[data-jump]");
       if (j) jump(+j.dataset.jump);
     });
@@ -1128,11 +1176,11 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       var j = e.target.closest("[data-jump]");
       if (j) { jump(+j.dataset.jump); return; }
       var at = e.target.closest("[data-att]");
-      if (at) { var h = T(S.cur).hist[+at.dataset.att]; if (h && h.resp) { h.self = h.self || {}; REV = T(S.cur).phase === "done" && T(S.cur).rec === +at.dataset.att ? null : { id: S.cur, h: h }; S.filter = "all"; render(); window.scrollTo({ top: 0 }); } return; }
+      if (at) { var h = T(S.cur).hist[+at.dataset.att]; if (h && h.resp) { h.self = h.self || {}; REV = T(S.cur).phase === "done" && T(S.cur).rec === +at.dataset.att ? null : { id: S.cur, h: h }; SHOW = REV ? null : S.cur; S.filter = "all"; render(); window.scrollTo({ top: 0 }); } return; }
       var a = e.target.closest("[data-act]");
       if (a) {
         var act = a.dataset.act;
-        if (act === "back") { REV = null; S.filter = "all"; render(); window.scrollTo({ top: 0 }); return; }
+        if (act === "back") { REV = null; SHOW = null; S.filter = "all"; render(); window.scrollTo({ top: 0 }); return; }
         if (act === "ask") askSubmit($("#invSub"));
         else if (act === "ask2") { window.scrollTo({ top: 0 }); askSubmit($("#invSub")); }
         else if (act === "yes") submit(S.cur, false);
@@ -1181,6 +1229,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     stage.addEventListener("input", onInput);
     stage.addEventListener("change", onInput);
     function changed(t, st, soon) {
+      st.u = Date.now();
       var c = $("#invCount"); if (c) c.textContent = answeredCount(t, st) + " of " + t.qs.length;
       if (soon) saveSoon(); else saveNow();
       renderPicker();
@@ -1394,8 +1443,8 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       if (cb.cap === false) return "Not on yet: the Google script needs the update (see the setup steps)";
       if (cb.state === "saving") return "Backing up…";
       if (cb.state === "err") return cb.err;
-      if (!cb.meta.code || (cb.meta.isNew && !cbHas())) return "Backup starts after your first quiz or test";
-      if (cb.dirty) return "Backing up soon…";
+      if (!cbHas() && (!cb.meta.code || cb.meta.isNew)) return "Backup starts after your first quiz or test";
+      if (cb.dirty || !cb.meta.code) return "Backing up soon…";
       if (cb.meta.at) { var m = Math.floor((Date.now() - cb.meta.at) / 60000); return "Backed up " + (m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : "on " + new Date(cb.meta.at).toLocaleDateString()); }
       return "Saved on this device";
     }
