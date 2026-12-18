@@ -690,8 +690,22 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     var SHOW = null; // id of the test whose latest finished attempt is open for review (answers are hidden until Review is pressed)
     var REV = null; // the past attempt being looked at: { id, h }
     function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
+    function sub(t, only) {
+      if (!only || !only.length) return t;
+      var o = Object.assign({}, t);
+      o.qs = t.qs.filter(function (q) { return only.indexOf(q.n) >= 0; });
+      o.total = o.qs.reduce(function (a, q) { return a + q.pts; }, 0);
+      o.secs = t.secs.filter(function (s) { return o.qs.some(function (q) { return q.sec === s; }); });
+      o.minutes = Math.max(5, Math.round(t.minutes * o.qs.length / t.qs.length));
+      o.name = t.name + " · missed only";
+      return o;
+    }
+    function V(id, st) { st = st || shown(id); return sub(TESTS[id], st.only); }
+    // questions to redo: wrong, partly right, left blank, or written answers not graded yet
+    function missList(t, st) { return t.qs.filter(function (q) { return verdictOf(q, earned(q, st.resp[q.n], st)) !== "g"; }).map(function (q) { return q.n; }); }
+    function lastFull(st) { var r = null; (st.hist || []).forEach(function (h) { if (!h.only) r = h; }); return r; }
     function shown(id) {
-      if (REV && REV.id === id) return { rev: true, phase: "done", resp: REV.h.resp, self: REV.h.self, startAt: REV.h.at, endedAt: REV.h.en, auto: REV.h.au, hist: [] };
+      if (REV && REV.id === id) return { rev: true, phase: "done", resp: REV.h.resp, self: REV.h.self, startAt: REV.h.at, endedAt: REV.h.en, auto: REV.h.au, only: REV.h.only, hist: [] };
       return T(id);
     }
     function upgradeOld() { // finished tests saved before attempts kept their answers
@@ -786,7 +800,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
             var k = at(function (x) { return x.at && x.at === o.c && x.resp; });
             if (k != null) {
               var e = st.hist[k];
-              st.phase = "done"; st.rec = k; st.resp = copy(e.resp); st.self = copy(e.self); st.startAt = e.at; st.endedAt = e.en; st.auto = !!e.au; st.timed = !!e.timed; st.u = o.u; ch = true;
+              st.phase = "done"; st.rec = k; st.resp = copy(e.resp); st.self = copy(e.self); st.startAt = e.at; st.endedAt = e.en; if (e.only) st.only = e.only.slice(); else delete st.only; st.auto = !!e.au; st.timed = !!e.timed; st.u = o.u; ch = true;
             }
           } else if (o.p === "intro" && st.phase === "done") { st.phase = "intro"; st.resp = {}; st.self = {}; st.rec = null; st.u = o.u; ch = true; }
         }
@@ -861,18 +875,20 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     setInterval(tick, 1000);
 
     /* ---------- actions ---------- */
-    function start(id) {
+    function start(id, only) {
       var st = T(id);
+      if (only && only.length) st.only = only.slice(); else delete st.only;
       REV = null; SHOW = null; st.u = Date.now();
       st.phase = "running"; st.resp = {}; st.self = {}; st.startAt = Date.now();
-      st.endAt = st.startAt + TESTS[id].minutes * 60000; st.endedAt = null; st.rec = null;
+      st.endAt = st.startAt + V(id, st).minutes * 60000; st.endedAt = null; st.rec = null;
       saveNow(); render(); window.scrollTo({ top: 0 });
     }
     function record(id) {
-      var t = TESTS[id], st = T(id), R = totals(t, st);
+      var st = T(id), t = V(id, st), R = totals(t, st);
       var rec = { d: new Date(st.endedAt || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
         e: Math.round(R.e * 100) / 100, p: t.total, ug: R.ungraded, min: Math.max(1, Math.round(((st.endedAt || Date.now()) - st.startAt) / 60000)), timed: !!st.timed,
         at: st.startAt, en: st.endedAt, au: !!st.auto, ms: missedOf(t, st), resp: copy(st.resp), self: copy(st.self), u: Date.now() };
+      if (st.only) rec.only = st.only.slice();
       if (st.rec != null && st.hist[st.rec] && st.hist[st.rec].up) rec.up = st.hist[st.rec].up;
       if (st.rec == null) { st.hist.push(rec); st.rec = st.hist.length - 1; } else st.hist[st.rec] = rec;
     }
@@ -889,18 +905,20 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     function statusOf(t) {
       var st = S.t[t.id];
       if (!st || st.phase === "intro") {
-        var last = st && st.hist.length ? st.hist[st.hist.length - 1] : null;
+        var last = st ? lastFull(st) : null;
         return last ? { txt: "Last: " + pct(last.e, last.p) + "%" + (last.ms != null ? " · " + last.ms + " missed" : ""), w: pct(last.e, last.p) } : { txt: "Not started", w: 0 };
       }
+      t = V(t.id, st);
       if (st.phase === "running") {
         var n = t.qs.filter(function (q) { return answered(q, st.resp[q.n]); }).length;
         return { txt: "In progress · " + n + "/" + t.qs.length, w: 0, run: true };
       }
       var R = totals(t, st);
+      if (st.only) { var lf = lastFull(st); return { txt: (lf ? pct(lf.e, lf.p) + "% full · " : "") + "missed retake " + pct(R.e, t.total) + "%", w: lf ? pct(lf.e, lf.p) : 0 }; }
       return { txt: pct(R.e, t.total) + "% · " + missedOf(t, st) + " missed" + (R.ungraded ? " · " + R.ungraded + " to grade" : ""), w: pct(R.e, t.total) };
     }
     function renderPicker() {
-      var t = TESTS[S.cur], st = shown(S.cur);
+      var st = shown(S.cur), t = V(S.cur, st);
       var lastGrp = null;
       var items = DATA.tests.map(function (x) {
         var s = statusOf(x);
@@ -1024,14 +1042,17 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     function attemptsHtml(t, cur) {
       var hist = T(t.id).hist;
       if (!hist.length) return "";
+      t = TESTS[t.id];
+      var num = 0, prevFull = null;
       var rows = hist.map(function (m, i) {
-        var p = pct(m.e, m.p), prev = i ? hist[i - 1] : null, d = prev ? p - pct(prev.e, prev.p) : null, secs = "";
+        var p = pct(m.e, m.p), d = null, secs = "", tv = sub(t, m.only);
+        if (!m.only) { num++; if (prevFull) d = p - pct(prevFull.e, prevFull.p); prevFull = m; }
         if (m.resp) {
-          var R = totals(t, { phase: "done", resp: m.resp, self: m.self || {} });
-          if (t.secs.length > 1) secs = t.secs.map(function (x) { return esc(x) + " " + pct(R.sec[x][0], R.sec[x][1]) + "%"; }).join(" · ");
+          var R = totals(tv, { phase: "done", resp: m.resp, self: m.self || {} });
+          if (tv.secs.length > 1) secs = tv.secs.map(function (x) { return esc(x) + " " + pct(R.sec[x][0], R.sec[x][1]) + "%"; }).join(" · ");
         }
         var when = m.at ? new Date(m.en || m.at).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : m.d;
-        return '<li><span class="mk mono">' + p + '%</span><span class="tx"><span><b>Attempt ' + (i + 1) + "</b> · " + esc(when) +
+        return '<li><span class="mk mono">' + p + '%</span><span class="tx"><span><b>' + (m.only ? "Missed-only retake (" + m.only.length + " Qs)" : "Attempt " + num) + "</b> · " + esc(when) +
           (d == null ? "" : " · <b>" + (d > 0 ? "up " + d + "%" : d < 0 ? "down " + -d + "%" : "same score") + "</b>") + "</span>" +
           '<span class="bar"><i class="g" style="width:' + p + '%"></i></span>' +
           '<span class="small">' + fmt(m.e) + " / " + fmt(m.p) + " pts" + (m.ms != null ? " · " + fmt(m.ms) + " missed" : "") + " · " + fmt(m.min) + " min" + (m.ug ? " · " + fmt(m.ug) + " not graded" : "") + "</span>" +
@@ -1043,7 +1064,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
     function render() {
       if (REV && REV.id !== S.cur) REV = null;
       renderPicker();
-      var t = TESTS[S.cur], st = shown(S.cur);
+      var st = shown(S.cur), t = V(S.cur, st);
       if (st.phase === "running") return renderRunning(t, st);
       if (st.phase === "done") return renderDone(t, st);
       var c = counts(t);
@@ -1072,24 +1093,25 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       tick();
     }
     function askSubmit(box) {
-      var t = TESTS[S.cur], st = T(S.cur), left = t.qs.length - answeredCount(t, st);
+      var st = T(S.cur), t = V(S.cur, st), left = t.qs.length - answeredCount(t, st);
       box.innerHTML = '<span class="small">' + (left ? left + " left blank. " : "") + 'Submit now? You can’t change answers after.</span><button type="button" class="btn primary" data-act="yes">Yes, submit</button><button type="button" class="btn" data-act="no">Keep working</button>';
     }
     function renderDone(t, st) {
-      var R = totals(t, st), open = !!st.rev || SHOW === t.id;
+      var R = totals(t, st), open = !!st.rev || SHOW === t.id, nm = missList(t, st).length;
+      var mBtn = nm ? '<button type="button" class="btn" data-act="rmiss">Retake missed only (' + nm + ")</button>" : "";
       var box = function (n, l) { return '<div><div class="n mono">' + n + '</div><div class="l">' + esc(l) + "</div></div>"; };
       var secBoxes = t.secs.map(function (s) { return box(fmt(R.sec[s][0]) + " / " + fmt(R.sec[s][1]), s); }).join("");
       var used = Math.max(1, Math.round((st.endedAt - st.startAt) / 60000));
       var seg = [["all", "All questions"], ["miss", "Missed or partial (" + missedOf(t, st) + ")"], ["grade", "My written answers"]].map(function (f) {
         return '<button type="button" data-filter="' + f[0] + '" aria-pressed="' + (S.filter === f[0]) + '">' + f[1] + "</button>";
       }).join("");
-      stage.innerHTML = '<div class="card qcard"><span class="eyebrow">' + esc(t.name) + (st.rev ? " · attempt " + (T(t.id).hist.indexOf(REV.h) + 1) + " · " + esc(REV.h.d) : " · results") + " · " + used + " min" + (st.auto ? " (time ran out)" : "") + "</span>" +
+      stage.innerHTML = '<div class="card qcard"><span class="eyebrow">' + esc(t.name) + (st.rev ? " · past attempt · " + esc(REV.h.d) : " · results") + " · " + used + " min" + (st.auto ? " (time ran out)" : "") + "</span>" +
         '<p class="score mono">' + pct(R.e, t.total) + "%</p><p>" + fmt(R.e) + " of " + fmt(t.total) + " points" +
         (R.tb.length ? " · tiebreakers " + fmt(R.tb.reduce(function (a, x) { return a + (x.g || 0); }, 0)) + " / " + fmt(R.tb.reduce(function (a, x) { return a + x.p; }, 0)) : "") + "</p>" +
         '<div class="secscore">' + box(fmt(R.auto[0]) + " / " + fmt(R.auto[1]), "Graded for you") + (R.self[1] ? box(fmt(R.self[0]) + " / " + fmt(R.self[1]), "Written (you grade)") : "") + "</div>" +
         '<div class="secscore">' + secBoxes + "</div>" +
         (R.ungraded ? '<p class="small" style="margin-top:10px">' + R.ungraded + " written answer" + (R.ungraded === 1 ? "" : "s") + " still not graded, counted as 0. " + (open ? "Give yourself points below." : "Press Review to give yourself points.") + "</p>" : "") +
-        '<div class="btns" style="margin-top:12px" id="invAgain">' + (open ? '<button type="button" class="btn" data-act="back">Back</button>' : '<button type="button" class="btn" data-act="retake">Retake this test</button>') + "</div>" + attemptsHtml(t, st.rev ? T(t.id).hist.indexOf(REV.h) : open ? st.rec : -1) + "</div>" + (!open ? "" :
+        '<div class="btns" style="margin-top:12px" id="invAgain">' + (open ? '<button type="button" class="btn" data-act="back">Back</button>' + mBtn : '<button type="button" class="btn" data-act="retake">Retake this test</button>' + mBtn) + "</div>" + attemptsHtml(t, st.rev ? T(t.id).hist.indexOf(REV.h) : open ? st.rec : -1) + "</div>" + (!open ? "" :
         '<div class="card paper"><div class="paperhead"><span class="eyebrow">Answer review</span><p class="small" style="margin:4px 0 8px">Green is the correct answer; your pick is marked “your pick”. For written answers, compare with the expected answer and tap your points.</p>' +
         '<div class="seg" id="invFilter">' + seg + "</div></div>" + paper(t, st, true) + "</div>");
     }
@@ -1170,7 +1192,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1400);
     }
     stage.addEventListener("click", function (e) {
-      var t = TESTS[S.cur], st = shown(S.cur);
+      var st = shown(S.cur), t = V(S.cur, st);
       var z = e.target.closest("img[data-zoom]");
       if (z) { lb.querySelector("img").src = z.src; lb.querySelector("img").alt = z.alt; lb.hidden = false; lb.querySelector(".invlb-x").focus(); return; }
       var j = e.target.closest("[data-jump]");
@@ -1186,8 +1208,15 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
         else if (act === "yes") submit(S.cur, false);
         else if (act === "no") $("#invSub").innerHTML = '<button type="button" class="btn primary" data-act="ask">Submit test</button>';
         else if (act === "retake") $("#invAgain").innerHTML = '<span class="small">Start over? This attempt, with its answers, stays in your attempts list.</span><button type="button" class="btn primary" data-act="retake-yes">Yes, retake</button><button type="button" class="btn" data-act="retake-no">Cancel</button>';
-        else if (act === "retake-yes") { st.phase = "intro"; st.resp = {}; st.self = {}; st.rec = null; st.u = Date.now(); saveNow(); render(); window.scrollTo({ top: 0 }); }
-        else if (act === "retake-no") $("#invAgain").innerHTML = '<button type="button" class="btn" data-act="retake">Retake this test</button>';
+        else if (act === "rmiss") {
+          var ml = missList(t, st), mins = sub(TESTS[S.cur], ml).minutes, tm = T(S.cur).timed;
+          $("#invAgain").innerHTML = '<span class="small">Retake just the ' + ml.length + " question" + (ml.length === 1 ? "" : "s") + " you missed, left blank or haven’t graded" + (tm ? ", with a " + mins + "-minute timer" : ", no timer") + "? This attempt stays in your attempts list.</span>" +
+            '<button type="button" class="btn primary" data-act="rmiss-yes">Yes, start</button><button type="button" class="btn" data-act="retake-no">Cancel</button>';
+          $("#invAgain").dataset.ml = ml.join(",");
+        }
+        else if (act === "rmiss-yes") { var list = String($("#invAgain").dataset.ml || "").split(",").map(Number).filter(Boolean); if (list.length) start(S.cur, list); }
+        else if (act === "retake-yes") { delete T(S.cur).only; st.phase = "intro"; st.resp = {}; st.self = {}; st.rec = null; st.u = Date.now(); saveNow(); render(); window.scrollTo({ top: 0 }); }
+        else if (act === "retake-no") { var y = window.scrollY; render(); window.scrollTo({ top: y }); }
         return;
       }
       var f = e.target.closest("[data-filter]");
@@ -1213,7 +1242,7 @@ details.oxnotes .plainlist li { margin: 6px 0; line-height: 1.5; }
       changed(t, st);
     });
     function onInput(e) {
-      var t = TESTS[S.cur], st = T(S.cur), el = e.target;
+      var st = T(S.cur), t = V(S.cur, st), el = e.target;
       if (st.phase !== "running" || !el.dataset || el.dataset.n == null) return;
       if (e.type === "change" && el.tagName !== "SELECT") return;
       var n = +el.dataset.n;
